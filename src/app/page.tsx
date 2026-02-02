@@ -2,64 +2,121 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      {/*snippets taken from bootstrap docs and adapted from our own design and needs*/}
+      <header>
+        <nav className="">
+          {/* <a class="navbar-brand" href="/">
+              FIFO
+            </a> */}
+          <div className="">
+            {/* <Link to="/login">
+                <button
+                  class="btn btn-outline-light btn-lg px-2 mx-2 my-2 my-sm-0"
+                  type="submit"
+                >
+                  Login
+                </button>
+              </Link> */}
+            {/* <Link to="/register">
+                <button
+                  class="btn btn-warning btn-lg text-dark my-2 my-sm-0"
+                  type="submit"
+                >
+                  Register
+                </button>
+              </Link> */}
+          </div>
+        </nav>
+      </header>
+      <section id="title bg-success">
+        <div className="">
+          <div className="">
+            <div className="">
+              <h1 className="">FIFO: First In First Out</h1>
+              <p className="">
+                Tired of the long queues during office-hours? Use FIFO and get
+                help in <code>O(1) time!</code>
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </section>
+      {/* adapted from tutorial*/}
+      <main>
+        <section id="features">
+          <div className="">
+            <div className="">
+              <h3>Wait and Wander</h3>
+              <p>
+                Join a queue and continue with your day! You'll be notified when
+                it's your turn.
+              </p>
+            </div>
+
+            <div className="">
+              <h3>Multiple Roles</h3>
+              <p>
+                Whether you're an instructor or student, all you need is one
+                account!
+              </p>
+            </div>
+
+            <div className="">
+              <h3>Easy? Easy. Easy!</h3>
+              <p>Nothing more to say here.</p>
+            </div>
+            <main></main>
+          </div>
+        </section>
+        <section id="mission">
+          <div className="">
+            <div className="">
+              <div className="">
+                <h1 className="">About Our Mission</h1>
+                {/* the foloowing paragraph was generated by ChatGPT /> */}
+                <p className="">
+                  Introducing FIFO, the cutting-edge web platform that enables
+                  students to join a virtual queue for office hours and helps
+                  instructors manage their queues efficiently. No more waiting
+                  in physical lines outside a professor's office or wasting
+                  valuable time. With FIFO, students can digitally join the
+                  queue from anywhere, anytime. They can view their position in
+                  the queue, receive estimated wait times, and get notified when
+                  it's their turn to meet with the instructor. Instructors can
+                  manage the queue seamlessly through an intuitive dashboard
+                  that displays real-time queue status, student information,
+                  wait times, and more. They can prioritize urgent requests,
+                  send notifications to students, and effectively manage their
+                  office hours. Additionally, instructors can gather queue
+                  metrics and valuable insights that can inform their teaching
+                  practices. FIFO is a user-friendly and efficient platform that
+                  simplifies the student-instructor interaction and streamlines
+                  office hours for both parties. Say goodbye to physical queues
+                  and hello to a seamless office hour experience with FIFO.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/*adapted from bootstrap docs and examples*/}
+        <section id="footer" className="">
+          <div className="">
+            <footer className="">
+              <div className="">
+                <p>Developed by UW-Madison Students</p>
+              </div>
+              <div className="">
+                <p>© 2023 Waitlisters</p>
+              </div>
+              <div className="">
+                <p>Beta Version</p>
+              </div>
+            </footer>
+          </div>
+        </section>
       </main>
-    </div>
+    </>
   );
 }
