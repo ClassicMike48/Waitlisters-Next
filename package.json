@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "generate-db": "npx drizzle-kit generate",
+    "migrate-db": "npx drizzle-kit migrate"
   },
   "dependencies": {
     "dotenv": "^17.3.1",
