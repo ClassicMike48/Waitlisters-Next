@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "generate-db": "npx drizzle-kit generate",
-    "migrate-db": "npx drizzle-kit migrate"
+    "migrate-db": "npx drizzle-kit migrate",
+    "view-db": "npx drizzle-kit studio"
   },
   "dependencies": {
     "dotenv": "^17.3.1",
