@@ -15,7 +15,7 @@ function envOrThrow(key: string){
     return value;
 }
 
-export const config: databaseConfig = {
+export const dbConfig: databaseConfig = {
     url: envOrThrow("DATABASE_URL"),
     password: envOrThrow("DATABASE_PASSWORD")
 }
