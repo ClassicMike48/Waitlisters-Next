@@ -4,5 +4,4 @@ import postgres from 'postgres';
 import * as schema from "./schema"
 
 const conn = postgres(dbConfig.url);
-console.log(dbConfig);
-export const db = drizzle(conn,{schema});
+export const db = drizzle(conn,{schema, casing: "snake_case"}); //casing will automatically convert typescript keys from camelCase to snake_case for db columns. 
