@@ -18,6 +18,7 @@ export const usersTable = pgTable("users", {
 });
 
 export type NewInstructor = typeof instructorTable.$inferInsert;
+export type Instructor = typeof instructorTable.$inferSelect;
 export const instructorTable = pgTable("instructors", {
   userId: integer().primaryKey().references(() => usersTable.id, {onDelete: "cascade"}), //An instructor is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
@@ -27,6 +28,8 @@ export const instructorTable = pgTable("instructors", {
     .$onUpdate(() => new Date()),
 });
 
+export type NewStudent = typeof studentsTable.$inferInsert;
+export type Student = typeof studentsTable.$inferSelect;
 export const studentsTable = pgTable("students", {
   userId: integer().primaryKey().references(() => usersTable.id, {onDelete: "cascade"}), //A student is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
@@ -36,6 +39,8 @@ export const studentsTable = pgTable("students", {
     .$onUpdate(() => new Date()),
 });
 
+export type NewClass = typeof classesTable.$inferInsert;
+export type Class = typeof classesTable.$inferSelect;
 export const classesTable = pgTable("classes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 100 }),
   name: varchar({ length: 255 }).notNull().unique(),
