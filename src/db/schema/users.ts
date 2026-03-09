@@ -16,7 +16,7 @@ export const usersTable = pgTable("users", {
   age: integer().notNull(),
   email: varchar({ length: 255 }).notNull().unique(),
   username: varchar({ length: 50 }).notNull().unique(),
-  hashed_password: varchar({ length: 255 }).notNull(), //TODO use argon2
+  hashedPassword: varchar({ length: 255 }).notNull(), //TODO use argon2
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
