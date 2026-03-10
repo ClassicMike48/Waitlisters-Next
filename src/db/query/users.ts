@@ -1,23 +1,25 @@
+import { eq } from "drizzle-orm";
 import { db } from "..";
 import { NewUser, usersTable, User } from "../schema/users";
+
 
 /**
  * A query to add a new waitlist user to the database
  * @param newUser - Register form data for the new user
- * @returns Database user that has been created or undefined if a conflict occurs during insertion
+ * @returns User ID that has been created or undefined if a conflict occurs during insertion
  */
 export async function createUser(newUser: NewUser) {
-  const [addedUser] = await db
+  const [user] = await db
     .insert(usersTable)
     .values(newUser)
     .onConflictDoNothing()
-    .returning();
-  return addedUser;
+    .returning({ userId: usersTable.id });
+  return user ? user.userId : undefined;
 }
 
 /**
  * A query to sample users from the database
- * @param maxSize - (optional) sets the max size of users to return from the query 
+ * @param maxSize - (optional) sets the max size of users to return from the query
  * @returns An array of waitlist Users, with a potential ceiling of maxSize
  */
 export async function getUsers(maxSize?: number): Promise<User[]> {
@@ -25,4 +27,45 @@ export async function getUsers(maxSize?: number): Promise<User[]> {
     return await db.select().from(usersTable).limit(maxSize);
   }
   return await db.select().from(usersTable);
+}
+
+/**
+ * A query to get a user from the database by providing a userId
+ * @param userId - user to retrieve from the database
+ * @returns matching user object or undefined if there is no user with the given user ID in the database
+ */
+export async function getUserById(userId: number): Promise<User | undefined> {
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, userId));
+  return user;
+}
+
+type UpdateUser = Pick<User, "id"> & Partial<Omit<User, "id">>;
+/**
+ * A query to update user information in the database
+ * @param newUserData - A partial User object with info to be updated in the database. Any undefined fields will be ignored.
+ * @returns The ID of the updated user or undefined if user not found
+ */
+export async function updateUser(newUserData: UpdateUser) {
+  const [updatedUser] = await db
+    .update(usersTable)
+    .set(newUserData)
+    .where(eq(usersTable.id, newUserData.id))
+    .returning({ updatedUserId: usersTable.id });
+  return updatedUser ? updatedUser.updatedUserId : undefined;
+}
+
+/**
+ *  A query to delete a user from the database
+ * @param userId - ID of user to delete from the database
+ * @returns ID of user deleted from the database or undefined if user not found
+ */
+export async function deleteUser(userId: number) {
+  const [deletedUser] = await db
+    .delete(usersTable)
+    .where(eq(usersTable.id, userId))
+    .returning({ deletedId: usersTable.id });
+  return deletedUser ? deletedUser.deletedId : undefined;
 }
