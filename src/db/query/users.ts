@@ -42,6 +42,19 @@ export async function getUserById(userId: number): Promise<User | undefined> {
   return user;
 }
 
+/**
+ * A query to get a user from the database by providing a email
+ * @param email - email of user to retrieve from the database
+ * @returns matching user object or undefined if there is no user with the given email in the database
+ */
+export async function getUserByEmail(email: string): Promise<User | undefined> {
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.email, email));
+  return user;
+}
+
 type UpdateUser = Pick<User, "id"> & Partial<Omit<User, "id">>;
 /**
  * A query to update user information in the database
