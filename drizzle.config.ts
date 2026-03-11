@@ -8,4 +8,6 @@ export default defineConfig({
   dbCredentials: {
     url: dbConfig.url,
   },
+  casing: "snake_case",
+  verbose: true, // for debugging
 });
