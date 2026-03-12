@@ -9,7 +9,12 @@ import {
   assert,
 } from "vitest";
 import { usersTable, User, NewUser } from "@/db/schema/users";
-import { createUser, getUserByEmail, getUserById, updateUser } from "@/db/query/users";
+import {
+  createUser,
+  getUserByEmail,
+  getUserById,
+  updateUser,
+} from "@/db/query/users";
 import { db } from "@/db";
 
 describe("CRUD operations on users table", () => {
@@ -145,20 +150,30 @@ describe("CRUD operations on users table", () => {
       const email = "fake1@gmail.com";
       const dbUser = await getUserByEmail(email);
       assert.isDefined(
-      dbUser,
-      `User should be present in the database with email: ${email}`,
+        dbUser,
+        `User should be present in the database with email: ${email}`,
       );
       //update only username
-      const updatedInfo = {
-        username: "different@gmail.com"
-      }
-      const updatedUser = await updateUser(dbUser.id,updatedInfo);
+      const updateInfo = {
+        username: "different@gmail.com",
+      };
+      const updatedUser = await updateUser(dbUser.id, updateInfo);
       assert.isDefined(
-      updatedUser,
-      `User should be present in the database with ID: ${dbUser.id}`,
+        updatedUser,
+        `User should be present in the database with ID: ${dbUser.id}`,
       );
-      assert.equal(updatedUser.username, updatedInfo.username, "Database username should now match the provided username")
-      
+      assert.equal(
+        updatedUser.username,
+        updateInfo.username,
+        "Database username should now match the provided username",
+      );
+      const { username: u1, updatedAt: a1, ...before } = dbUser;
+      const { username: u2, updatedAt: a2, ...after } = updatedUser;
+      assert.deepEqual(
+        after,
+        before,
+        "Only user content provided to update should have been modified",
+      );
     });
   });
 });
