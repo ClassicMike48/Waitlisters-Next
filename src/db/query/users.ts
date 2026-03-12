@@ -55,19 +55,20 @@ export async function getUserByEmail(email: string): Promise<User | undefined> {
   return user;
 }
 
-type UpdateUser = Pick<User, "id"> & Partial<Omit<User, "id">>;
+type UpdateUser = Partial<Omit<User, "id">>;
 /**
  * A query to update user information in the database
+ * @param userId - user ID of user to update
  * @param newUserData - A partial User object with info to be updated in the database. Any undefined fields will be ignored.
- * @returns The ID of the updated user or undefined if user not found
+ * @returns The updated user object or undefined if user not found
  */
-export async function updateUser(newUserData: UpdateUser) {
+export async function updateUser(userId: number, newUserData: UpdateUser) {
   const [updatedUser] = await db
     .update(usersTable)
     .set(newUserData)
-    .where(eq(usersTable.id, newUserData.id))
-    .returning({ updatedUserId: usersTable.id });
-  return updatedUser ? updatedUser.updatedUserId : undefined;
+    .where(eq(usersTable.id, userId))
+    .returning();
+  return updatedUser ? updatedUser : undefined;
 }
 
 /**
