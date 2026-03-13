@@ -11,6 +11,7 @@ import {
 import { usersTable, User, NewUser } from "@/db/schema/users";
 import {
   createUser,
+  deleteUser,
   getUserByEmail,
   getUserById,
   updateUser,
@@ -175,5 +176,25 @@ describe("CRUD operations on users table", () => {
         "Only user content provided to update should have been modified",
       );
     });
+  });
+
+  describe("Should delete a user given a user by UserId", async () =>{
+    it("Should delete a user given a valid user ID", async () =>{
+      //existing user in database with email: fake1@gmail.com see beforeEach()
+      //Get existing user
+      const email = "fake1@gmail.com";
+      const dbUser = await getUserByEmail(email);
+      assert.isDefined(
+        dbUser,
+        `User should be present in the database with email: ${email}`,
+      );
+
+      //delete unit
+      const deleteResult = await deleteUser(dbUser.id);
+      assert.isDefined(deleteResult, "This delete should have been successful since the user is in the database");
+
+      const verifyDelete = await getUserByEmail(email); //User no longer present
+      assert.isUndefined(verifyDelete, "User should no longer exist in the database");
+    })
   });
 });
