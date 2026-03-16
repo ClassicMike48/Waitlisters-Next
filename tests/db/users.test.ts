@@ -3,7 +3,6 @@ import { usersTable, User, NewUser } from "@/db/schema/users";
 import {
   createUser,
   deleteUser,
-  deleteUser,
   getUserByEmail,
   getUserById,
   updateUser,
