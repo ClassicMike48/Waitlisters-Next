@@ -1,16 +1,8 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeAll,
-  afterAll,
-  beforeEach,
-  afterEach,
-  assert,
-} from "vitest";
+import { describe, it, beforeEach, afterEach, assert } from "vitest";
 import { usersTable, User, NewUser } from "@/db/schema/users";
 import {
   createUser,
+  deleteUser,
   deleteUser,
   getUserByEmail,
   getUserById,
@@ -100,6 +92,8 @@ describe("CRUD operations on users table", () => {
     );
     const dbUser = await getUserById(newUserId);
     assert.isDefined(dbUser, "Failed to retrieve the new user from the db");
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, createdAt, updatedAt, ...userDetails } = dbUser as User; //remove unrelated db info
     assert.deepEqual(
       toAdd,
@@ -168,8 +162,16 @@ describe("CRUD operations on users table", () => {
         updateInfo.username,
         "Database username should now match the provided username",
       );
+
       const { username: u1, updatedAt: a1, ...before } = dbUser;
       const { username: u2, updatedAt: a2, ...after } = updatedUser;
+
+      assert.notEqual(u1, u2, "Usernames should not match after update");
+      assert.notEqual(
+        a1,
+        a2,
+        "updateAt time should have changed when the username was updated",
+      );
       assert.deepEqual(
         after,
         before,
@@ -178,8 +180,8 @@ describe("CRUD operations on users table", () => {
     });
   });
 
-  describe("Should delete a user given a user by UserId", async () =>{
-    it("Should delete a user given a valid user ID", async () =>{
+  describe("Should delete a user given a user by UserId", async () => {
+    it("Should delete a user given a valid user ID", async () => {
       //existing user in database with email: fake1@gmail.com see beforeEach()
       //Get existing user
       const email = "fake1@gmail.com";
@@ -191,10 +193,16 @@ describe("CRUD operations on users table", () => {
 
       //delete unit
       const deleteResult = await deleteUser(dbUser.id);
-      assert.isDefined(deleteResult, "This delete should have been successful since the user is in the database");
+      assert.isDefined(
+        deleteResult,
+        "This delete should have been successful since the user is in the database",
+      );
 
       const verifyDelete = await getUserByEmail(email); //User no longer present
-      assert.isUndefined(verifyDelete, "User should no longer exist in the database");
-    })
+      assert.isUndefined(
+        verifyDelete,
+        "User should no longer exist in the database",
+      );
+    });
   });
 });
