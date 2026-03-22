@@ -87,7 +87,7 @@ describe("CRUD operations on users table", () => {
     const newUserId = await createUser(toAdd);
     assert.isDefined(
       newUserId,
-      "Failed to insert user. Check for db restraint that could prevent insertion",
+      "Failed to insert user. Check for db constraint that could prevent insertion",
     );
     const dbUser = await getUserById(newUserId);
     assert.isDefined(dbUser, "Failed to retrieve the new user from the db");
@@ -124,7 +124,7 @@ describe("CRUD operations on users table", () => {
         firstName: "Dave",
         lastName: "Davidson",
         age: 22,
-        email: "fake1@gmail.com",
+        email: "fake5@gmail.com",
         username: "Jerry356", //username matches a user in the database, see beforeEach()
         hashedPassword: "4321",
       };
@@ -149,7 +149,7 @@ describe("CRUD operations on users table", () => {
       );
       //update only username
       const updateInfo = {
-        username: "different@gmail.com",
+        username: "differentUsername",
       };
       const updatedUser = await updateUser(dbUser.id, updateInfo);
       assert.isDefined(
@@ -169,7 +169,7 @@ describe("CRUD operations on users table", () => {
       assert.notEqual(
         a1,
         a2,
-        "updateAt time should have changed when the username was updated",
+        "updatedAt time should have changed when the username was updated",
       );
       assert.deepEqual(
         after,
@@ -190,7 +190,7 @@ describe("CRUD operations on users table", () => {
         `User should be present in the database with email: ${email}`,
       );
 
-      //delete unit
+      //delete user
       const deleteResult = await deleteUser(dbUser.id);
       assert.isDefined(
         deleteResult,
