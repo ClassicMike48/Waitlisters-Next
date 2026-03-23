@@ -1,0 +1,8 @@
+services:
+    db: 
+      image: postgres:17
+      ports:
+        - "${DATABASE_HOST_PORT}:5432"
+      environment:
+        - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+
