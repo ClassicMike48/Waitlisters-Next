@@ -1,38 +1,6 @@
 export default function Home() {
   return (
     <>
-      <header className="bg-blue-500">
-        <nav className="flex items-center justify-between pr-5 pl-5">
-          <h1 className="m-1 rounded-lg bg-blue-400 pr-2 pl-2 text-nowrap">
-            Waitlisters - Next edition
-          </h1>
-          <div className="flex justify-between gap-1 rounded-lg bg-blue-400">
-            <button className="rounded-lg pr-1 pl-1 hover:bg-blue-700">
-              login
-            </button>
-            <button className="rounded-lg pr-1 pl-1 hover:bg-blue-700">
-              register
-            </button>
-          </div>
-
-          {/* <Link to="/login">
-                <button
-                  class="btn btn-outline-light btn-lg px-2 mx-2 my-2 my-sm-0"
-                  type="submit"
-                >
-                  Login
-                </button>
-              </Link> */}
-          {/* <Link to="/register">
-                <button
-                  class="btn btn-warning btn-lg text-dark my-2 my-sm-0"
-                  type="submit"
-                >
-                  Register
-                </button>
-              </Link> */}
-        </nav>
-      </header>
       <main className="flex flex-col items-center gap-1">
         <section>
           <h2 className="">FIFO: First In First Out</h2>
@@ -85,13 +53,6 @@ export default function Home() {
           </p>
         </section>
       </main>
-      <footer className="">
-        <div className="flex flex-col items-center gap-1">
-          <p>Developed by UW-Madison Students</p>
-          <p>© 2023 Waitlisters</p>
-          <p>Beta Version</p>
-        </div>
-      </footer>
     </>
   );
 }
