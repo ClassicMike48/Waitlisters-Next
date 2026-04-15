@@ -1,35 +1,23 @@
+"use client";
+import { useActionState } from "react";
 import TextInput from "./TextInput";
-
+import { loginUser } from "@/actions";
 function LoginForm() {
-  async function loginUser(formData: FormData) {
-    "use server";
-    //do authentication logic.
-  }
-
+  const [formResponse, loginAction] = useActionState(loginUser, {
+    message: "",
+  });
   return (
     <>
-      <form action={loginUser}>
+      <form action={loginAction}>
         <h2> Waitlisters - Login </h2>
-        {/* <label htmlFor="email-input">Email:</label>
-        <input
-          type="email"
-          id="email-input"
-          name="email"
-          required={true}
-        />
-        <label htmlFor="password-input">Password:</label>
-        <input
-          type="password"
-          id="password-input"
-          name="password"
-          required={true}
-        /> */}
         <TextInput
           id="email-input"
           label="Email"
           type="email"
           inputName="email"
           autoComplete="email"
+          placeholder="@email.com"
+          className="text-gray-300/30"
           required
         />
         <TextInput
@@ -40,8 +28,12 @@ function LoginForm() {
           autoComplete="password"
           required
         />
+        <div>{formResponse ? <div>{formResponse.message}</div> : null}</div>
         <p>
-          <button type="submit"> Login </button>
+          <button className="bg-amber-700" type="submit">
+            {" "}
+            Login{" "}
+          </button>
         </p>
       </form>
     </>
