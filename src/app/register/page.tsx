@@ -1,6 +1,4 @@
-//TODO A simple form for creating a new account 
-export  function RegisterPage(){
-    return (
-        <div>Register</div>
-    )
+//TODO A simple form for creating a new account
+export default function RegisterPage() {
+  return <div>Register</div>;
 }

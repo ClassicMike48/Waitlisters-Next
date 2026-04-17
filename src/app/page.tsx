@@ -1,9 +1,7 @@
-import Link from "next/link";
-
 export default function Home() {
   return (
     <>
-      <main className="flex flex-col items-center gap-1 m-2">
+      <main className="m-2 flex flex-col items-center gap-1">
         <section>
           <h2 className="">FIFO: First In First Out</h2>
           <p className="text-red-500">
