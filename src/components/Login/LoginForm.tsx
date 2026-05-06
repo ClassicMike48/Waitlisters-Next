@@ -2,7 +2,12 @@
 import { useActionState } from "react";
 import TextInput from "./TextInput";
 import { loginUser } from "@/actions";
-function LoginForm() {
+import { signIn, signOut } from "@/auth";
+
+interface LoginFormProps {
+  login: () => Promise<void>;
+}
+function LoginForm({ login }: LoginFormProps) {
   const [formResponse, loginAction] = useActionState(loginUser, {
     message: "",
   });
@@ -35,6 +40,10 @@ function LoginForm() {
             Login{" "}
           </button>
         </p>
+      </form>
+
+      <form action={login}>
+        <button type="submit"> Signin with GitHub</button>
       </form>
     </>
   );
