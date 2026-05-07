@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import TextInput from "./TextInput";
 import { loginUser } from "@/actions";
-import { signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@auth";
 
 interface LoginFormProps {
   login: () => Promise<void>;

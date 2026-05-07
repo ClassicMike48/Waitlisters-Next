@@ -1,5 +1,5 @@
 "use server";
-import { signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@auth";
 import { User } from "@/db/schema/users";
 import * as argon2 from "argon2";
 
