@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { db } from "..";
 import { NewUser, usersTable, User } from "../schema/users";
 
-
+// Additional types for queries
+export type UpdateUser = Partial<Omit<User, "id">>;
+export type UserResponse = Omit<User, "hashedPassword">;
 /**
  * A query to add a new waitlist user to the database
  * @param newUser - Register form data for the new user
@@ -22,7 +24,7 @@ export async function createUser(newUser: NewUser) {
  * @param maxSize - (optional) sets the max size of users to return from the query
  * @returns An array of waitlist Users, with a potential ceiling of maxSize
  */
-export async function getUsers(maxSize?: number): Promise<User[]> {
+export async function getUsers(maxSize?: number): Promise<UserResponse[]> {
   if (maxSize) {
     return await db.select().from(usersTable).limit(maxSize);
   }
@@ -34,7 +36,7 @@ export async function getUsers(maxSize?: number): Promise<User[]> {
  * @param userId - user to retrieve from the database
  * @returns matching user object or undefined if there is no user with the given user ID in the database
  */
-export async function getUserById(userId: number): Promise<User | undefined> {
+export async function getUserById(userId: number): Promise<UserResponse | undefined> {
   const [user] = await db
     .select()
     .from(usersTable)
@@ -47,7 +49,7 @@ export async function getUserById(userId: number): Promise<User | undefined> {
  * @param email - email of user to retrieve from the database
  * @returns matching user object or undefined if there is no user with the given email in the database
  */
-export async function getUserByEmail(email: string): Promise<User | undefined> {
+export async function getUserByEmail(email: string): Promise<UserResponse | undefined> {
   const [user] = await db
     .select()
     .from(usersTable)
@@ -55,7 +57,7 @@ export async function getUserByEmail(email: string): Promise<User | undefined> {
   return user;
 }
 
-type UpdateUser = Partial<Omit<User, "id">>;
+
 /**
  * A query to update user information in the database
  * @param userId - user ID of user to update
