@@ -15,6 +15,20 @@
       "when": 1773262327990,
       "tag": "0001_pink_shriek",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1778707414940,
+      "tag": "0002_amused_ego",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1778707539828,
+      "tag": "0003_thankful_catseye",
+      "breakpoints": true
     }
   ]
 }
