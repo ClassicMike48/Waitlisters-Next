@@ -1,7 +1,10 @@
-import { auth } from "@auth";
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
 import Image from "next/image";
 export default async function UserAvatar() {
-  const session = await auth();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
   //check for user object
   if (!session?.user) return null;
   //check that the users image exists

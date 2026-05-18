@@ -12,8 +12,9 @@
 
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db } from "@/db";
+import { db } from "@/lib/db";
 import { authConfig } from "@env";
+import { nextCookies } from "@node_modules/better-auth/dist/integrations/next-js.mjs";
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -27,4 +28,5 @@ export const auth = betterAuth({
       clientSecret: authConfig.GitHub.secret,
     },
   },
+  plugins: [nextCookies()] //automatically sets cookies whenever a "Set-Cookie" header is present in the response
 });

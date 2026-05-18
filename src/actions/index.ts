@@ -1,6 +1,6 @@
 "use server";
-import { signIn, signOut } from "@auth";
-import { User } from "@/db/schema/users";
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
 import * as argon2 from "argon2";
 
 export async function loginUser(
@@ -13,12 +13,29 @@ export async function loginUser(
   };
 }
 
+export async function emailLogin(email: string, password: string) {
+  const response = await auth.api.signInEmail({
+    body: {
+      email,
+      password,
+    },
+    asResponse: true, // returns a response object instead of data
+  });
+}
+
+//export type OAuthProviders = "github";
 export async function OAuthLogin() {
-  await signIn("github");
+  await auth.api.signInSocial({
+    body: {
+      provider: "github",
+    },
+  });
 }
 
 export async function logOutUser() {
-  await signOut();
+  await auth.api.signOut({
+    headers: await headers(),
+  });
 }
 
 export async function loginUserFromDb(email: string, pwHash: string) {}

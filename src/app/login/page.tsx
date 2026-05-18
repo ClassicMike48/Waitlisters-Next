@@ -2,10 +2,12 @@
 import UserAvatar from "@/components/Login/UserAvatar";
 import LoginForm from "../../components/Login/LoginForm";
 import { OAuthLogin, logOutUser } from "@/actions/index";
-import { Session } from "next-auth";
-import { auth } from "@auth";
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
 export default async function LoginPage() {
-  const session = await auth();
+  const session = await auth.api.getSession({
+  headers: await headers(),
+})
   return (
     <>
       <LoginForm login={OAuthLogin} />
