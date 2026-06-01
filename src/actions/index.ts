@@ -2,6 +2,7 @@
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import * as argon2 from "argon2";
+import {redirect}  from "next/navigation";
 
 export async function loginUser(
   formState: { message: string },
@@ -13,14 +14,30 @@ export async function loginUser(
   };
 }
 
-export async function emailLogin(email: string, password: string) {
-  const response = await auth.api.signInEmail({
+export async function emailLogin(formData: FormData) {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+  await auth.api.signInEmail({
     body: {
       email,
       password,
     },
-    asResponse: true, // returns a response object instead of data
   });
+  redirect("/login");
+}
+
+export async function emailSignUp(formData: FormData) {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+  const name = formData.get("name") as string;
+  const response = await auth.api.signUpEmail({
+    body: {
+      name,
+      email,
+      password,
+    },
+  });
+  redirect("/login");
 }
 
 //export type OAuthProviders = "github";
@@ -29,13 +46,18 @@ export async function OAuthLogin() {
     body: {
       provider: "github",
     },
+    asResponse: true
   });
+  redirect("/login");
 }
+
+
 
 export async function logOutUser() {
   await auth.api.signOut({
     headers: await headers(),
   });
+  redirect("/login");
 }
 
 export async function loginUserFromDb(email: string, pwHash: string) {}
