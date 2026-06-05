@@ -1,10 +1,11 @@
 //TODO A simple form for logging in users.
-import UserAvatar from "@/components/Login/UserAvatar";
-import LoginForm from "../../components/Login/LoginForm";
+import UserAvatar from "@/components/Auth/UserAvatar";
+import LoginForm from "../../components/Auth/LoginForm";
 import { OAuthLogin, emailLogin, emailSignUp, logOutUser } from "@/actions/index";
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
-import TextInput from "@/components/Login/TextInput";
+import TextInput from "@/components/Auth/TextInput";
+import { pick } from "@/lib/db/util/util";
 export default async function LoginPage() {
   const heads = await headers();
   console.log(heads);
@@ -12,9 +13,6 @@ export default async function LoginPage() {
     headers: heads
   });
 
-  if(session) {
-    return <div>Logged in</div>;
-  }
   return (
     <>
       {/* <LoginForm login={OAuthLogin} /> */}
@@ -71,8 +69,8 @@ export default async function LoginPage() {
         />
         <button type="submit"> Login </button>
       </form>
-      <UserAvatar />
-      {`${session}`}
+     
+      {session?.user != null ? <UserAvatar userInfo={pick(session.user, ["id", "name", "image"])}  /> : null}
       {session ? (
         <form action={logOutUser}>
           <button type="submit">Log out</button>
