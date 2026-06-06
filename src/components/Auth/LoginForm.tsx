@@ -1,49 +1,48 @@
 "use client";
 import { useActionState } from "react";
 import TextInput from "./TextInput";
-import { loginUser } from "@/actions";
-
+import { emailLogin } from "@/actions";
+import { Input, Label, Field, Button } from "@headlessui/react";
 interface LoginFormProps {
   login: () => Promise<void>;
 }
-function LoginForm({ login }: LoginFormProps) {
-  const [formResponse, loginAction] = useActionState(loginUser, {
-    message: "",
-  });
+function LoginForm() {
+  // const [formResponse, loginAction] = useActionState(loginUser, {
+  //   message: "",
+  // });
   return (
     <>
-      <form action={loginAction}>
+      <form action={emailLogin} className="bg-amber-800">
         <h2> Waitlisters - Login </h2>
-        <TextInput
-          id="email-input"
-          label="Email"
-          type="email"
-          inputName="email"
-          autoComplete="email"
-          placeholder="@email.com"
-          className="text-gray-300/30"
-          required
-        />
-        <TextInput
-          id="password-input"
-          label="Password"
-          type="password"
-          inputName="password"
-          autoComplete="password"
-          required
-        />
-        <div>{formResponse ? <div>{formResponse.message}</div> : null}</div>
-        <p>
-          <button className="bg-amber-700" type="submit">
-            {" "}
-            Login{" "}
-          </button>
-        </p>
+        <Field>
+          <Label>Email</Label>
+          <Input
+            name="email"
+            id="email-input"
+            type="email"
+            autoComplete="email"
+            placeholder="@email.com"
+            className="text-gray-300/30"
+            required
+          ></Input>
+        </Field>
+        <Field>
+          <Label>Password</Label>
+          <Input
+            id="password-input"
+            type="password"
+            name="password"
+            autoComplete="password"
+            required
+          ></Input>
+        </Field>
+        <Button type="submit">Login</Button>
       </form>
+      {/* <div>{formResponse ? <div>{formResponse.message}</div> : null}</div> */}
 
-      <form action={login}>
+      {/* <form action={login}>
         <button type="submit"> Signin with GitHub</button>
-      </form>
+      </form> */}
     </>
   );
 }
