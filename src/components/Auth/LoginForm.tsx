@@ -3,13 +3,24 @@ import { useActionState } from "react";
 import TextInput from "./TextInput";
 import { emailLogin } from "@/actions";
 import { Input, Label, Field, Button } from "@headlessui/react";
+import { email, string } from "@node_modules/zod/index.cjs";
 interface LoginFormProps {
   login: () => Promise<void>;
+}
+
+interface FormState {
+  message: string,
+  error:{
+    email: string,
+    password: string,
+  }
 }
 function LoginForm() {
   // const [formResponse, loginAction] = useActionState(loginUser, {
   //   message: "",
   // });
+
+  const [state, formAction] = useActionState(emailLogin, {message: "", FormState: {email: "", password: ""}});
   return (
     <>
       <form action={emailLogin} className="bg-amber-800">
