@@ -2,8 +2,9 @@
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import * as argon2 from "argon2";
-import {redirect}  from "next/navigation";
-
+import { redirect } from "next/navigation";
+import { FormState as EmailFormState } from "@/components/Auth/LoginForm";
+import * as z from "zod";
 export async function loginUser(
   formState: { message: string },
   formData: FormData,
@@ -14,9 +15,31 @@ export async function loginUser(
   };
 }
 
-export async function emailLogin(formData: FormData) {
+export async function emailLogin(
+  prevState: EmailFormState,
+  formData: FormData,
+) {
+  const emailForm = z.object({
+    email: z.email(),
+    password: z.string(),
+  })
+
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+  
+  //Do validation with zod
+  const validationResult = emailForm.safeParse({email,password});
+  if(!validationResult.success){
+    //return error stuff
+    const errors = validationResult.error.issues;
+    //return EmailFormState object that can be used to update the UI and explain how the info can be improved.
+  } 
+
+  const safeData = validationResult.data;
+
+
+
+  //Everything is good, attempt sign-in
   await auth.api.signInEmail({
     body: {
       email,
@@ -46,12 +69,10 @@ export async function OAuthLogin() {
     body: {
       provider: "github",
     },
-    asResponse: true
+    asResponse: true,
   });
   redirect("/login");
 }
-
-
 
 export async function logOutUser() {
   await auth.api.signOut({

@@ -8,7 +8,7 @@ interface LoginFormProps {
   login: () => Promise<void>;
 }
 
-interface FormState {
+export interface FormState {
   message: string,
   error:{
     email: string,
@@ -16,11 +16,8 @@ interface FormState {
   }
 }
 function LoginForm() {
-  // const [formResponse, loginAction] = useActionState(loginUser, {
-  //   message: "",
-  // });
-
-  const [state, formAction] = useActionState(emailLogin, {message: "", FormState: {email: "", password: ""}});
+   
+  const [formState, formAction] = useActionState(emailLogin, {message: "", FormState: {email: "", password: ""}});
   return (
     <>
       <form action={emailLogin} className="bg-amber-800">
