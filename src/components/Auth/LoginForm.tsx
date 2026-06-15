@@ -1,26 +1,46 @@
 "use client";
 import { useActionState } from "react";
-import TextInput from "./TextInput";
+
 import { emailLogin } from "@/actions";
 import { Input, Label, Field, Button } from "@headlessui/react";
-import { email, string } from "@node_modules/zod/index.cjs";
+import { passwordRegexStrict } from "@/lib/auth/constants";
 interface LoginFormProps {
   login: () => Promise<void>;
 }
 
-export interface FormState {
-  message: string,
-  error:{
-    email: string,
-    password: string,
-  }
+// export interface LoginFormState {
+//   message?: string;
+//   field: {
+//     email: {
+//       entry: string;
+//       error: string;
+//     };
+//     password: {
+//       entry: string;
+//       error: string;
+//     };
+//   };
+// }
+
+export interface LoginFormState {
+  message?: string;
+  error: {
+    email?: string;
+    password?: string;
+  };
 }
+export const defaultFormState: LoginFormState = {
+  error: {
+    email: "",
+    password: "",
+  },
+};
+
 function LoginForm() {
-   
-  const [formState, formAction] = useActionState(emailLogin, {message: "", FormState: {email: "", password: ""}});
+  const [formState, formAction] = useActionState(emailLogin, defaultFormState);
   return (
     <>
-      <form action={emailLogin} className="bg-amber-800">
+      <form action={formAction} className="bg-amber-800">
         <h2> Waitlisters - Login </h2>
         <Field>
           <Label>Email</Label>
@@ -41,16 +61,14 @@ function LoginForm() {
             type="password"
             name="password"
             autoComplete="password"
+            pattern={passwordRegexStrict}
+            title="password must contain 1 number(0-9), 1 uppercase letters, 1 lowercase letters, 1 special character, 8-16 characters, and no spaces"
             required
           ></Input>
         </Field>
+        {/* Add in OAuth providers  */}
         <Button type="submit">Login</Button>
       </form>
-      {/* <div>{formResponse ? <div>{formResponse.message}</div> : null}</div> */}
-
-      {/* <form action={login}>
-        <button type="submit"> Signin with GitHub</button>
-      </form> */}
     </>
   );
 }

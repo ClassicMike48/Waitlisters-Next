@@ -3,63 +3,123 @@ import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import * as argon2 from "argon2";
 import { redirect } from "next/navigation";
-import { FormState as EmailFormState } from "@/components/Auth/LoginForm";
+import { LoginFormState as EmailLoginFormState } from "@/components/Auth/LoginForm";
+import { passwordRegexStrict } from "@/lib/auth/constants";
 import * as z from "zod";
-export async function loginUser(
-  formState: { message: string },
-  formData: FormData,
-) {
-  //do authentication logic.
-  return {
-    message: "Not implemented yet",
-  };
-}
+import { use } from "@node_modules/@types/react";
+import RegisterPage from "@/app/register/page";
+import { ValidationError } from "@node_modules/better-call/dist/error.mjs";
+import { RegisterFormState } from "@/components/Auth/RegisterForm";
+import { schema } from "@/lib/db/schema";
+import { username } from "@node_modules/better-auth/dist/plugins/index.mjs";
+
+// export async function loginUser(
+//   formState: LoginFormState,
+//   formData: FormData,
+// ) {
+//   //do authentication logic.
+
+//   return {
+//     message: "Not implemented yet",
+//   };
+// }
 
 export async function emailLogin(
-  prevState: EmailFormState,
+  prevState: EmailLoginFormState,
   formData: FormData,
 ) {
-  const emailForm = z.object({
-    email: z.email(),
-    password: z.string(),
-  })
+  const emailForm = z
+    .object({
+      email: z.email(),
+      password: z.string().regex(new RegExp(passwordRegexStrict)),
+    })
+    .required();
 
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-  
+  const rawEmail = formData.get("email") as string;
+  const rawPassword = formData.get("password") as string;
+
   //Do validation with zod
-  const validationResult = emailForm.safeParse({email,password});
-  if(!validationResult.success){
+  const validationResult = emailForm.safeParse({ rawEmail, rawPassword });
+  if (!validationResult.success) {
     //return error stuff
-    const errors = validationResult.error.issues;
+    const errors = z.flattenError(validationResult.error);
+
     //return EmailFormState object that can be used to update the UI and explain how the info can be improved.
-  } 
-
-  const safeData = validationResult.data;
-
-
+    return {
+      message: `Login Failed: ${errors.formErrors?.at(0)}`,
+      error: {
+        email: errors.fieldErrors.email?.at(0),
+        password: errors.fieldErrors.password?.at(0),
+      },
+    };
+  }
 
   //Everything is good, attempt sign-in
   await auth.api.signInEmail({
-    body: {
-      email,
-      password,
-    },
+    body: validationResult.data,
   });
   redirect("/login");
 }
 
-export async function emailSignUp(formData: FormData) {
+
+
+export async function emailSignUp(
+  prevState: RegisterFormState,
+  formData: FormData,
+) {
+  const baseSchema = z
+    .object({
+      username: z.string(),
+      email: z.email(),
+      password: z.string().regex(new RegExp(passwordRegexStrict)),
+      confirmPassword: z.string().regex(new RegExp(passwordRegexStrict))
+    })
+    .required();
+
+  const registerFormSchema = baseSchema.refine(
+    (data) => data.password === data.confirmPassword,
+    {
+      error: "Passwords do not match!",
+      path: ["confirmPassword"],
+
+      // run when password & confirmPassword are valid
+      when(payload) {
+        return baseSchema
+          .pick({password: true, confirmPassword: true })
+          .safeParse(payload.value).success;
+      },
+    },
+  );
+
+  const username = formData.get("username") as string;
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
-  const name = formData.get("name") as string;
+  const confirmPassword = formData.get("confirm") as string;
+
+  const result = registerFormSchema.safeParse({username,email, password, confirmPassword});
+  if(!result.success){
+    const errors = z.flattenError(result.error);
+    const errorResponse: RegisterFormState = {
+      message: `Registration Failed: ${errors.formErrors?.at(0)}`,
+      // TODO Consider returning more than just the first error, and how that'll effect the frontend form 
+      error: {
+        username: errors.fieldErrors.username?.at(0),
+        email: errors.fieldErrors.email?.at(0),
+        password: errors.fieldErrors.password?.at(0),
+        confirmPassword: errors.fieldErrors.confirmPassword?.at(0),
+      },
+    };
+    return errorResponse;
+  }
+  const safeData = result.data;
   const response = await auth.api.signUpEmail({
     body: {
-      name,
-      email,
-      password,
+      name: safeData.username,
+      email: safeData.email,
+      password: safeData.password,
     },
   });
+  // TODO Check for successful response before redirect
   redirect("/login");
 }
 

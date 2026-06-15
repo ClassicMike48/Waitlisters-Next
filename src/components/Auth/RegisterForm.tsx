@@ -2,16 +2,32 @@
 import { useActionState } from "react";
 import { emailSignUp } from "@/actions";
 import { Input, Label, Field, Button } from "@headlessui/react";
+import { username } from "@node_modules/better-auth/dist/plugins/index.mjs";
 interface LoginFormProps {
   login: () => Promise<void>;
 }
+
+export interface RegisterFormState {
+  message?: string;
+  error: {
+    username?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  };
+}
 function RegisterForm() {
-  // const [formResponse, loginAction] = useActionState(loginUser, {
-  //   message: "",
-  // });
+  const [formState, formAction] = useActionState(emailSignUp, {
+    error: {
+      username: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
   return (
     <>
-      <form action={emailSignUp} className="bg-blue-900">
+      <form action={formAction} className="bg-blue-900">
         <h2>Waitlisters - Register</h2>
         <Field>
           <Label>Username</Label>
@@ -52,7 +68,7 @@ function RegisterForm() {
           <Input
             id="password-input-2"
             type="password"
-            name="password2"
+            name="confirm"
             autoComplete="password"
             required
           ></Input>
