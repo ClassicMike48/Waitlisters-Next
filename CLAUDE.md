@@ -5,40 +5,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev      # Start development server (http://localhost:3000)
-npm run build    # Production build
-npm run lint     # Run ESLint
-npm start        # Start production server
+npm run dev          # Dev server at http://localhost:3000
+npm run build        # Production build
+npm run lint         # ESLint (next core-web-vitals + typescript configs)
+npm test             # Vitest, single run (vitest --run)
+npx vitest --run tests/db/users.test.ts   # Run one test file
+npx vitest --run -t "by email"            # Run tests whose name matches
+
+npm run db:generate  # drizzle-kit: generate SQL migration from schema changes into ./drizzle
+npm run db:migrate   # drizzle-kit: apply migrations to DATABASE_URL
+npm run db:view      # drizzle-kit studio
+npm run db:test      # generate + migrate + test
+
+docker compose up -d db   # Local Postgres 17 (uses DATABASE_HOST_PORT, DATABASE_PASSWORD)
 ```
 
-No test framework is configured yet.
+## Environment
+
+`env.ts` (repo root) calls `process.loadEnvFile("./.env.local")` and throws at import time if any required variable is missing: `DATABASE_URL`, `DATABASE_PASSWORD`, `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`. Anything importing `@/db` or `drizzle.config.ts` (including tests and drizzle-kit commands) needs a complete `.env.local`. `compose.yaml` additionally reads `DATABASE_HOST_PORT`.
 
 ## Architecture
 
-**Waitlisters** is a virtual queue management system for office hours. Students join digital queues, view their position and estimated wait times, and get notified when it's their turn. Instructors manage queues through a dashboard.
+**Waitlisters** is a virtual queue system for office hours: students join class queues and see their position/wait; instructors manage queues from a dashboard. Early development — much of the UI is TODO stubs.
 
-### Stack
+Stack (Node 22, see `.nvmrc`): Next.js 16 App Router, React 19, TypeScript (strict, `@/*` → `src/*`), Tailwind CSS 4, Drizzle ORM on Postgres (`postgres` driver), Auth.js v5 (`next-auth` beta), Vitest. Prettier with `prettier-plugin-tailwindcss`.
 
-- **Next.js 16** with the App Router (all pages use Server Components by default)
-- **React 19**
-- **TypeScript** (strict mode, path alias `@/*` → `./src/*`)
-- **Tailwind CSS 4** via PostCSS
-- **Prettier** with `prettier-plugin-tailwindcss` for class sorting
+### Data layer (`src/db`)
 
-### Project layout
+- `src/db/index.ts` exports the single `db` Drizzle client, created with `casing: "snake_case"` (camelCase TS keys map to snake_case columns automatically — don't name columns explicitly). `drizzle.config.ts` uses the same casing.
+- `src/db/schema/` holds table definitions; `schema/index.ts` re-exports them as the `schema` object. New schema files must be added there to be picked up by the relational client. Each table exports `New<X>` / `<X>` types via `$inferInsert` / `$inferSelect`.
+- Domain model: `users` is the base table; `instructors` and `students` are 1:1 extensions keyed by `userId` (cascade delete). `classes` link to them via join tables `instructors_classes` (with `instructorRole` enum: main / co-instructor / TA) and `students_classes`. IDs are identity columns starting at 100.
+- `src/db/query/<table>.ts` contains query functions. Convention: return `undefined` (not throw) on not-found or insert conflict (`onConflictDoNothing`), and document with JSDoc.
+- After schema changes, run `db:generate` and commit the generated files in `./drizzle`.
 
-```
-src/app/
-  layout.tsx    # Root layout: Geist fonts, HTML shell, global metadata
-  page.tsx      # Landing/marketing page (static, no backend wired yet)
-  globals.css   # Tailwind base + CSS variables for light/dark theme
-public/         # Static SVG assets
-```
+### Auth
 
-### Current state
+- `src/auth.ts` configures NextAuth with the GitHub provider and exports `handlers`, `auth`, `signIn`, `signOut`; mounted at `src/app/api/auth/[...nextauth]/route.ts`.
+- `@/auth` is server-only. Client components receive server actions as props (e.g. `LoginPage` passes `OAuthLogin` into the client `LoginForm`). Server actions live in `src/actions/index.ts`.
+- Email/password login (`loginUser`) is not implemented; `users.hashedPassword` is intended to use argon2 (dependency installed). GitHub OAuth users are not yet persisted to the `users` table.
+- `next.config.ts` allowlists `avatars.githubusercontent.com` for `next/image`.
 
-The project is in early development (v0.1.0). The landing page is a static marketing page — login/register buttons, queue management, authentication, and the instructor dashboard are not yet implemented. Backend API routes are absent.
+### Routing
 
-### Standards
+Use the helpers in `src/paths.ts` instead of hard-coded URLs. Dashboard routes are `/dashboard/[userid]` and `/dashboard/[userid]/[classid]/{instructor|student}`. The root layout wraps every page with `Header` / `Footer`.
 
-When working with this codebase, prioritize readability over cleverness.
+### Tests
+
+Tests live in `tests/` and run against the real database from `DATABASE_URL` — migrations must be applied first, and `tests/db/users.test.ts` deletes **all** rows from `users` after each test. Don't point it at a database with data you care about. Vitest config is `vite.config.ts` (provides the `@` alias).
+
+## Standards
+
+Prioritize readability over cleverness.
