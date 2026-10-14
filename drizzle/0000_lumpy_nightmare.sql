@@ -57,26 +57,26 @@ CREATE TABLE "classes" (
 );
 --> statement-breakpoint
 CREATE TABLE "instructors" (
-	"user_id" integer PRIMARY KEY NOT NULL,
+	"user_id" text PRIMARY KEY NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "instructors_classes" (
-	"instructor_id" integer NOT NULL,
+	"instructor_id" text NOT NULL,
 	"class_id" integer NOT NULL,
 	"instructor_role" "instructorRole" NOT NULL,
 	CONSTRAINT "instructors_classes_instructor_id_class_id_pk" PRIMARY KEY("instructor_id","class_id")
 );
 --> statement-breakpoint
 CREATE TABLE "students" (
-	"user_id" integer PRIMARY KEY NOT NULL,
+	"user_id" text PRIMARY KEY NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "students_classes" (
-	"student_id" integer NOT NULL,
+	"student_id" text NOT NULL,
 	"class_id" integer NOT NULL,
 	CONSTRAINT "students_classes_student_id_class_id_pk" PRIMARY KEY("student_id","class_id")
 );

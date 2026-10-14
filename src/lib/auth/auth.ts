@@ -14,8 +14,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/lib/db";
 import { authConfig } from "@env";
-import { nextCookies } from "@node_modules/better-auth/dist/integrations/next-js.mjs";
+import { nextCookies } from "better-auth/next-js";
 export const auth = betterAuth({
+  secret: authConfig.authSecret,
+  baseURL: authConfig.authUrl,
   database: drizzleAdapter(db, {
     provider: "pg",
   }),

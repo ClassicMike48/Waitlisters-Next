@@ -16,7 +16,6 @@ import { Tab, TabGroup, TabList, TabPanels, TabPanel } from "@headlessui/react";
 
 export default async function LoginPage() {
   const heads = await headers();
-  console.log(heads);
   const session = await auth.api.getSession({
     headers: heads,
   });
@@ -42,9 +41,9 @@ export default async function LoginPage() {
 
 
 
-      {/* {session?.user != null ? (
+      {session?.user != null ? (
         <UserAvatar userInfo={pick(session.user, ["id", "name", "image"])} />
-      ) : null} */}
+      ) : null}
       {session ? (
         <form action={logOutUser}>
           <button type="submit">Log out</button>

@@ -1,5 +1,5 @@
 {
-  "id": "f5c0fb4f-b121-435c-aa8a-ed43f9afb23e",
+  "id": "e670a37f-1d83-43c5-b286-44887541fdc7",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -429,7 +429,7 @@
       "columns": {
         "user_id": {
           "name": "user_id",
-          "type": "integer",
+          "type": "text",
           "primaryKey": true,
           "notNull": true
         },
@@ -476,7 +476,7 @@
       "columns": {
         "instructor_id": {
           "name": "instructor_id",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -543,7 +543,7 @@
       "columns": {
         "user_id": {
           "name": "user_id",
-          "type": "integer",
+          "type": "text",
           "primaryKey": true,
           "notNull": true
         },
@@ -590,7 +590,7 @@
       "columns": {
         "student_id": {
           "name": "student_id",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },

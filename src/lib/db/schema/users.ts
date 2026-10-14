@@ -1,5 +1,6 @@
 import {
   integer,
+  text,
   pgTable,
   varchar,
   timestamp,
@@ -12,7 +13,7 @@ import { user } from "./auth/auth-schema";
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
 export const instructorTable = pgTable("instructors", {
-  userId: integer()
+  userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //An instructor is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
@@ -25,7 +26,7 @@ export const instructorTable = pgTable("instructors", {
 export type NewStudent = typeof studentsTable.$inferInsert;
 export type Student = typeof studentsTable.$inferSelect;
 export const studentsTable = pgTable("students", {
-  userId: integer()
+  userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //A student is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
@@ -57,7 +58,7 @@ export const instructorLevel = pgEnum("instructorRole", [
 export const instructorsToClasses = pgTable(
   "instructors_classes",
   {
-    instructorId: integer()
+    instructorId: text()
       .references(() => instructorTable.userId, {
         onDelete: "cascade",
       })
@@ -75,7 +76,7 @@ export const instructorsToClasses = pgTable(
 export const studentsToClasses = pgTable(
   "students_classes",
   {
-    studentId: integer()
+    studentId: text()
       .references(() => studentsTable.userId, {
         onDelete: "cascade",
       })

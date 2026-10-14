@@ -2,10 +2,6 @@
 import { useActionState } from "react";
 import { emailSignUp } from "@/actions";
 import { Input, Label, Field, Button } from "@headlessui/react";
-import { username } from "@node_modules/better-auth/dist/plugins/index.mjs";
-interface LoginFormProps {
-  login: () => Promise<void>;
-}
 
 export interface RegisterFormState {
   message?: string;
@@ -76,10 +72,6 @@ function RegisterForm() {
         <Button type="submit">Sign up</Button>
       </form>
       {/* <div>{formResponse ? <div>{formResponse.message}</div> : null}</div> */}
-
-      {/* <form action={login}>
-        <button type="submit"> Signin with GitHub</button>
-      </form> */}
     </>
   );
 }

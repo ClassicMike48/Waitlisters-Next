@@ -6,12 +6,7 @@ import { redirect } from "next/navigation";
 import { LoginFormState as EmailLoginFormState } from "@/components/Auth/LoginForm";
 import { passwordRegexStrict } from "@/lib/auth/constants";
 import * as z from "zod";
-import { use } from "@node_modules/@types/react";
-import RegisterPage from "@/app/register/page";
-import { ValidationError } from "@node_modules/better-call/dist/error.mjs";
 import { RegisterFormState } from "@/components/Auth/RegisterForm";
-import { schema } from "@/lib/db/schema";
-import { username } from "@node_modules/better-auth/dist/plugins/index.mjs";
 
 // export async function loginUser(
 //   formState: LoginFormState,
@@ -125,13 +120,15 @@ export async function emailSignUp(
 
 //export type OAuthProviders = "github";
 export async function OAuthLogin() {
-  await auth.api.signInSocial({
+  // signInSocial returns the provider's authorize URL; nextCookies() forwards the OAuth state cookie it sets.
+  // TODO Point callbackURL at the dashboard once those routes exist
+  const { url } = await auth.api.signInSocial({
     body: {
       provider: "github",
+      callbackURL: "/login",
     },
-    asResponse: true,
   });
-  redirect("/login");
+  if (url) redirect(url);
 }
 
 export async function logOutUser() {

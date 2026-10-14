@@ -1,12 +1,9 @@
 "use client";
 import { useActionState } from "react";
 
-import { emailLogin } from "@/actions";
+import { emailLogin, OAuthLogin } from "@/actions";
 import { Input, Label, Field, Button } from "@headlessui/react";
 import { passwordRegexStrict } from "@/lib/auth/constants";
-interface LoginFormProps {
-  login: () => Promise<void>;
-}
 
 // export interface LoginFormState {
 //   message?: string;
@@ -66,8 +63,11 @@ function LoginForm() {
             required
           ></Input>
         </Field>
-        {/* Add in OAuth providers  */}
         <Button type="submit">Login</Button>
+      </form>
+      {/* OAuth providers live in their own form, since forms can't be nested */}
+      <form action={OAuthLogin}>
+        <Button type="submit">Sign in with GitHub</Button>
       </form>
     </>
   );
