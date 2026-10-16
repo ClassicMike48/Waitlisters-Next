@@ -1,7 +1,13 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 import { emailSignUp } from "@/actions";
-import { Input, Label, Field, Button } from "@headlessui/react";
+import { Input, Label, Field, Button, Description } from "@headlessui/react";
+import {
+  passwordRegexStrict,
+  passwordRuleDescription,
+} from "@/lib/auth/constants";
+import { paths } from "@/lib/paths";
 
 export interface RegisterFormState {
   message?: string;
@@ -11,9 +17,14 @@ export interface RegisterFormState {
     password?: string;
     confirmPassword?: string;
   };
+  // Non-secret values echoed back so the form can repopulate after a failed submit
+  values?: {
+    username?: string;
+    email?: string;
+  };
 }
 function RegisterForm() {
-  const [formState, formAction] = useActionState(emailSignUp, {
+  const [formState, formAction, isPending] = useActionState(emailSignUp, {
     error: {
       username: "",
       email: "",
@@ -31,11 +42,16 @@ function RegisterForm() {
             id="name-input"
             type="text"
             name="username"
-            autoComplete="name"
+            autoComplete="username"
             placeholder="John"
             className="text-gray-300/30"
+            defaultValue={formState.values?.username}
+            invalid={!!formState.error.username}
             required
           ></Input>
+          {formState.error.username ? (
+            <Description>{formState.error.username}</Description>
+          ) : null}
         </Field>
         <Field>
           <Label>Email</Label>
@@ -46,18 +62,29 @@ function RegisterForm() {
             autoComplete="email"
             placeholder="@email.com"
             className="text-gray-300/30"
+            defaultValue={formState.values?.email}
+            invalid={!!formState.error.email}
             required
           ></Input>
+          {formState.error.email ? (
+            <Description>{formState.error.email}</Description>
+          ) : null}
         </Field>
         <Field>
           <Label>Password</Label>
           <Input
             id="password-input-1"
             type="password"
-            name="password1"
-            autoComplete="password"
+            name="password"
+            autoComplete="new-password"
+            pattern={passwordRegexStrict}
+            title={passwordRuleDescription}
+            invalid={!!formState.error.password}
             required
           ></Input>
+          {formState.error.password ? (
+            <Description>{formState.error.password}</Description>
+          ) : null}
         </Field>
         <Field>
           <Label>Re-Type Password</Label>
@@ -65,13 +92,24 @@ function RegisterForm() {
             id="password-input-2"
             type="password"
             name="confirm"
-            autoComplete="password"
+            autoComplete="new-password"
+            pattern={passwordRegexStrict}
+            title={passwordRuleDescription}
+            invalid={!!formState.error.confirmPassword}
             required
           ></Input>
+          {formState.error.confirmPassword ? (
+            <Description>{formState.error.confirmPassword}</Description>
+          ) : null}
         </Field>
-        <Button type="submit">Sign up</Button>
+        {formState.message ? <p role="alert">{formState.message}</p> : null}
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Signing up..." : "Sign up"}
+        </Button>
       </form>
-      {/* <div>{formResponse ? <div>{formResponse.message}</div> : null}</div> */}
+      <p>
+        Already have an account? <Link href={paths.login()}>Log in</Link>
+      </p>
     </>
   );
 }

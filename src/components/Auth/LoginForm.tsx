@@ -1,29 +1,20 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 
 import { emailLogin, OAuthLogin } from "@/actions";
-import { Input, Label, Field, Button } from "@headlessui/react";
-import { passwordRegexStrict } from "@/lib/auth/constants";
-
-// export interface LoginFormState {
-//   message?: string;
-//   field: {
-//     email: {
-//       entry: string;
-//       error: string;
-//     };
-//     password: {
-//       entry: string;
-//       error: string;
-//     };
-//   };
-// }
+import { Input, Label, Field, Button, Description } from "@headlessui/react";
+import { paths } from "@/lib/paths";
 
 export interface LoginFormState {
   message?: string;
   error: {
     email?: string;
     password?: string;
+  };
+  // Non-secret values echoed back so the form can repopulate after a failed submit
+  values?: {
+    email?: string;
   };
 }
 export const defaultFormState: LoginFormState = {
@@ -34,7 +25,10 @@ export const defaultFormState: LoginFormState = {
 };
 
 function LoginForm() {
-  const [formState, formAction] = useActionState(emailLogin, defaultFormState);
+  const [formState, formAction, isPending] = useActionState(
+    emailLogin,
+    defaultFormState,
+  );
   return (
     <>
       <form action={formAction} className="bg-amber-800">
@@ -48,8 +42,13 @@ function LoginForm() {
             autoComplete="email"
             placeholder="@email.com"
             className="text-gray-300/30"
+            defaultValue={formState.values?.email}
+            invalid={!!formState.error.email}
             required
           ></Input>
+          {formState.error.email ? (
+            <Description>{formState.error.email}</Description>
+          ) : null}
         </Field>
         <Field>
           <Label>Password</Label>
@@ -57,18 +56,26 @@ function LoginForm() {
             id="password-input"
             type="password"
             name="password"
-            autoComplete="password"
-            pattern={passwordRegexStrict}
-            title="password must contain 1 number(0-9), 1 uppercase letters, 1 lowercase letters, 1 special character, 8-16 characters, and no spaces"
+            autoComplete="current-password"
+            invalid={!!formState.error.password}
             required
           ></Input>
+          {formState.error.password ? (
+            <Description>{formState.error.password}</Description>
+          ) : null}
         </Field>
-        <Button type="submit">Login</Button>
+        {formState.message ? <p role="alert">{formState.message}</p> : null}
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Logging in..." : "Login"}
+        </Button>
       </form>
       {/* OAuth providers live in their own form, since forms can't be nested */}
       <form action={OAuthLogin}>
         <Button type="submit">Sign in with GitHub</Button>
       </form>
+      <p>
+        Don&apos;t have an account? <Link href={paths.register()}>Register</Link>
+      </p>
     </>
   );
 }
