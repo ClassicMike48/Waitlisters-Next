@@ -1,73 +1,88 @@
 "use server";
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
-import * as argon2 from "argon2";
 import { redirect } from "next/navigation";
+import { APIError } from "better-auth/api";
 import { LoginFormState as EmailLoginFormState } from "@/components/Auth/LoginForm";
-import { passwordRegexStrict } from "@/lib/auth/constants";
+import {
+  passwordRegexStrict,
+  passwordRuleDescription,
+} from "@/lib/auth/constants";
 import * as z from "zod";
 import { RegisterFormState } from "@/components/Auth/RegisterForm";
+import { paths } from "@/lib/paths";
 
-// export async function loginUser(
-//   formState: LoginFormState,
-//   formData: FormData,
-// ) {
-//   //do authentication logic.
-
-//   return {
-//     message: "Not implemented yet",
-//   };
-// }
+const genericErrorMessage = "Something went wrong, please try again.";
 
 export async function emailLogin(
   prevState: EmailLoginFormState,
   formData: FormData,
-) {
+): Promise<EmailLoginFormState> {
+  // Complexity rules are only enforced at registration; better-auth verifies the password itself.
   const emailForm = z
     .object({
-      email: z.email(),
-      password: z.string().regex(new RegExp(passwordRegexStrict)),
+      email: z.email("Enter a valid email address"),
+      password: z.string().min(1, "Password is required"),
     })
     .required();
 
-  const rawEmail = formData.get("email") as string;
-  const rawPassword = formData.get("password") as string;
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
 
   //Do validation with zod
-  const validationResult = emailForm.safeParse({ rawEmail, rawPassword });
+  const validationResult = emailForm.safeParse({ email, password });
   if (!validationResult.success) {
-    //return error stuff
     const errors = z.flattenError(validationResult.error);
 
     //return EmailFormState object that can be used to update the UI and explain how the info can be improved.
     return {
-      message: `Login Failed: ${errors.formErrors?.at(0)}`,
+      message: errors.formErrors.at(0),
       error: {
         email: errors.fieldErrors.email?.at(0),
         password: errors.fieldErrors.password?.at(0),
       },
+      values: { email },
     };
   }
 
   //Everything is good, attempt sign-in
-  await auth.api.signInEmail({
-    body: validationResult.data,
-  });
-  redirect("/login");
+  let userId: string;
+  try {
+    const response = await auth.api.signInEmail({
+      body: validationResult.data,
+      headers: await headers(),
+    });
+    userId = response.user.id;
+  } catch (err) {
+    const invalidCredentials =
+      err instanceof APIError && err.body?.code === "INVALID_EMAIL_OR_PASSWORD";
+    if (!invalidCredentials) console.error("emailLogin failed:", err);
+    return {
+      message: invalidCredentials
+        ? "Invalid email or password"
+        : genericErrorMessage,
+      error: {},
+      values: { email },
+    };
+  }
+  // redirect() throws NEXT_REDIRECT, so it must stay outside the try/catch
+  redirect(paths.userDashboard(userId));
 }
-
-
 
 export async function emailSignUp(
   prevState: RegisterFormState,
   formData: FormData,
-) {
+): Promise<RegisterFormState> {
   const baseSchema = z
     .object({
-      username: z.string(),
-      email: z.email(),
-      password: z.string().regex(new RegExp(passwordRegexStrict)),
-      confirmPassword: z.string().regex(new RegExp(passwordRegexStrict))
+      username: z.string().trim().min(1, "Username is required"),
+      email: z.email("Enter a valid email address"),
+      password: z
+        .string()
+        .regex(new RegExp(passwordRegexStrict), passwordRuleDescription),
+      confirmPassword: z
+        .string()
+        .regex(new RegExp(passwordRegexStrict), passwordRuleDescription),
     })
     .required();
 
@@ -80,7 +95,7 @@ export async function emailSignUp(
       // run when password & confirmPassword are valid
       when(payload) {
         return baseSchema
-          .pick({password: true, confirmPassword: true })
+          .pick({ password: true, confirmPassword: true })
           .safeParse(payload.value).success;
       },
     },
@@ -90,42 +105,68 @@ export async function emailSignUp(
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const confirmPassword = formData.get("confirm") as string;
+  const values = { username, email };
 
-  const result = registerFormSchema.safeParse({username,email, password, confirmPassword});
-  if(!result.success){
+  const result = registerFormSchema.safeParse({
+    username,
+    email,
+    password,
+    confirmPassword,
+  });
+  if (!result.success) {
     const errors = z.flattenError(result.error);
-    const errorResponse: RegisterFormState = {
-      message: `Registration Failed: ${errors.formErrors?.at(0)}`,
-      // TODO Consider returning more than just the first error, and how that'll effect the frontend form 
+    return {
+      message: errors.formErrors.at(0),
+      // TODO Consider returning more than just the first error, and how that'll effect the frontend form
       error: {
         username: errors.fieldErrors.username?.at(0),
         email: errors.fieldErrors.email?.at(0),
         password: errors.fieldErrors.password?.at(0),
         confirmPassword: errors.fieldErrors.confirmPassword?.at(0),
       },
+      values,
     };
-    return errorResponse;
   }
+
   const safeData = result.data;
-  const response = await auth.api.signUpEmail({
-    body: {
-      name: safeData.username,
-      email: safeData.email,
-      password: safeData.password,
-    },
-  });
-  // TODO Check for successful response before redirect
-  redirect("/login");
+  let userId: string;
+  try {
+    // autoSignIn is on by default, so nextCookies() sets the session cookie here
+    const response = await auth.api.signUpEmail({
+      body: {
+        name: safeData.username,
+        email: safeData.email,
+        password: safeData.password,
+      },
+      headers: await headers(),
+    });
+    userId = response.user.id;
+  } catch (err) {
+    const code = err instanceof APIError ? err.body?.code : undefined;
+    if (code?.startsWith("USER_ALREADY_EXISTS")) {
+      return {
+        error: { email: "An account with this email already exists" },
+        values,
+      };
+    }
+    if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
+      return { error: { password: passwordRuleDescription }, values };
+    }
+    console.error("emailSignUp failed:", err);
+    return { message: genericErrorMessage, error: {}, values };
+  }
+  // redirect() throws NEXT_REDIRECT, so it must stay outside the try/catch
+  redirect(paths.userDashboard(userId));
 }
 
 //export type OAuthProviders = "github";
 export async function OAuthLogin() {
   // signInSocial returns the provider's authorize URL; nextCookies() forwards the OAuth state cookie it sets.
-  // TODO Point callbackURL at the dashboard once those routes exist
+  // The user id isn't known until the OAuth callback completes, so land on /login, which redirects signed-in users to their dashboard.
   const { url } = await auth.api.signInSocial({
     body: {
       provider: "github",
-      callbackURL: "/login",
+      callbackURL: paths.login(),
     },
   });
   if (url) redirect(url);
@@ -135,45 +176,5 @@ export async function logOutUser() {
   await auth.api.signOut({
     headers: await headers(),
   });
-  redirect("/login");
-}
-
-export async function loginUserFromDb(email: string, pwHash: string) {}
-
-export async function hashPassword(
-  password: string,
-): Promise<string | undefined> {
-  try {
-    const hash = await argon2.hash(password);
-    return hash;
-  } catch (err) {
-    if (err instanceof Error) {
-      throw new Error(
-        "An error occurred while hashing the user's password\n" + err,
-      );
-    }
-    throw new Error("An error occurred while hashing the user's password");
-  }
-}
-
-export async function verifyPassword(
-  passwordHash: string,
-  formPassword: string,
-) {
-  try {
-    if (await argon2.verify(passwordHash, formPassword)) {
-      //Authentication successful
-      return true;
-    } else {
-      // Incorrect password
-      return false;
-    }
-  } catch (err) {
-    if (err instanceof Error) {
-      throw new Error(
-        "An error occurred while verifying the user's password\n" + err,
-      );
-    }
-    throw new Error("An error occurred while verifying the user's password");
-  }
+  redirect(paths.login());
 }

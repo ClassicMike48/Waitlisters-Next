@@ -12,6 +12,9 @@ export const paths = {
   dashboard() {
     return "/dashboard";
   },
+  userDashboard(userId: string) {
+    return `/dashboard/${userId}`;
+  },
   viewClassPage(classId: string) {
     return `/dashboard/${classId}`;
   },
