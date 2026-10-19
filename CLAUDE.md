@@ -19,7 +19,7 @@ npm run db:test      # generate -> migrate -> test, in sequence
 docker compose up -d # Start the local Postgres instance defined in compose.yaml
 ```
 
-A single test file can be run directly with vitest, e.g. `npx vitest run tests/db/users.test.ts`.
+A single test file can be run directly with vitest, e.g. `npx vitest run tests/db/users.test.ts`. `tests/proxy/proxy.test.ts` mocks better-auth and runs without a DB; `tests/proxy/proxy.integration.test.ts` signs up a real user and needs Postgres.
 
 The DB-backed scripts (`db:*`, and any test that touches `src/lib/db`) require `DATABASE_URL`/`DATABASE_PASSWORD` in `.env.local` and a running Postgres (`docker compose up -d` brings one up matching `compose.yaml`).
 
