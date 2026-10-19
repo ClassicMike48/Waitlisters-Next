@@ -16,7 +16,8 @@ npm run db:migrate   # Apply pending Drizzle migrations
 npm run db:view      # Open Drizzle Studio
 npm run db:test      # generate -> migrate -> test, in sequence
 
-docker compose up -d # Start the local Postgres instance defined in compose.yaml
+npm run db:up  # Start the local Postgres instance defined in compose.yaml
+npm run db:new # Create a new Postgres container and update it with the latest db changes. Does not overwrite existing container 
 ```
 
 A single test file can be run directly with vitest, e.g. `npx vitest run tests/db/users.test.ts`. `tests/proxy/proxy.test.ts` mocks better-auth and runs without a DB; `tests/proxy/proxy.integration.test.ts` signs up a real user and needs Postgres.
