@@ -74,7 +74,8 @@ function LoginForm() {
         <Button type="submit">Sign in with GitHub</Button>
       </form>
       <p>
-        Don&apos;t have an account? <Link href={paths.register()}>Register</Link>
+        Don&apos;t have an account?{" "}
+        <Link href={paths.register()}>Register</Link>
       </p>
     </>
   );

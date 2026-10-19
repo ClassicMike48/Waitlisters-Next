@@ -11,9 +11,9 @@ export function makeRequest(path: string, cookie?: string) {
 
 // NextResponse.redirect defaults to 307 with an absolute Location header
 export function expectRedirect(res: Response, path: string) {
-  expect(res.status).toBe(307); 
+  expect(res.status).toBe(307);
   // Location header gives the path that the user is being redirected to which enables testing that proxy
-  // sends to user to the intended endpoint 
+  // sends the user to the intended endpoint
   const location = res.headers.get("location");
   expect(location).not.toBeNull();
   expect(new URL(location!).pathname).toBe(path);

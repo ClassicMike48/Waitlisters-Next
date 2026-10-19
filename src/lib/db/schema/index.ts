@@ -5,6 +5,6 @@ import * as userSchema from "./users";
 export type * as schemaTypes from "./users";
 
 export const schema = {
-    ...authSchema,
-    ...userSchema,
-}
+  ...authSchema,
+  ...userSchema,
+};

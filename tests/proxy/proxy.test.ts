@@ -14,7 +14,11 @@ const fakeSession = { user: { id: USER_ID } } as Awaited<
   ReturnType<typeof auth.api.getSession>
 >;
 
-function run(path: string, session: typeof fakeSession | null, cookie?: string) {
+function run(
+  path: string,
+  session: typeof fakeSession | null,
+  cookie?: string,
+) {
   getSession.mockResolvedValue(session);
   return proxy(makeRequest(path, cookie));
 }

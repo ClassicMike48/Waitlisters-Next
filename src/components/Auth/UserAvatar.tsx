@@ -7,8 +7,7 @@ interface UserAvatarProps {
     image?: string | null;
   };
 }
-export default async function UserAvatar({userInfo}: UserAvatarProps) {
-
+export default async function UserAvatar({ userInfo }: UserAvatarProps) {
   //check that the users image exists
   if (!userInfo.image) return null;
   return (

@@ -9,7 +9,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./auth/auth-schema";
 
-
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
 export const instructorTable = pgTable("instructors", {

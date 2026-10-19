@@ -12,7 +12,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:view": "drizzle-kit studio",
     "db:test": "npm run db:generate && npm run db:migrate && npm run test",
-    "db:up" : "docker compose --env-file .env.local up -d",
+    "db:up": "docker compose --env-file .env.local up -d",
     "db:new": "npm run db:up && npm run db:generate && npm run db:migrate",
     "test": "vitest --run"
   },

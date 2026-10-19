@@ -6,10 +6,8 @@ This file hasn't been fully removed since some of the corresponding functions ma
 after adapting to the new library
 */
 
-
 // import { eq } from "drizzle-orm";
 // import { db } from "..";
-
 
 // // Additional types for queries
 // export type UpdateUser = Partial<Omit<User, "id">>;
@@ -66,7 +64,6 @@ after adapting to the new library
 //   return user;
 // }
 
-
 // /**
 //  * A query to update user information in the database
 //  * @param userId - user ID of user to update
@@ -94,4 +91,3 @@ after adapting to the new library
 //     .returning({ deletedId: usersTable.id });
 //   return deletedUser ? deletedUser.deletedId : undefined;
 // }
-

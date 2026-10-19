@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/lib/db";
@@ -19,5 +18,5 @@ export const auth = betterAuth({
       clientSecret: authConfig.GitHub.secret,
     },
   },
-  plugins: [nextCookies()] //automatically sets cookies whenever a "Set-Cookie" header is present in the response
+  plugins: [nextCookies()], //automatically sets cookies whenever a "Set-Cookie" header is present in the response
 });

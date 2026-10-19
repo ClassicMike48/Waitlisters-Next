@@ -33,7 +33,7 @@ export const dbConfig: databaseConfig = {
 
 export const authConfig: authConfig = {
   authSecret: envOrThrow("BETTER_AUTH_SECRET"),
-  authUrl: envOrThrow("BETTER_AUTH_URL"), 
+  authUrl: envOrThrow("BETTER_AUTH_URL"),
   GitHub: {
     id: envOrThrow("AUTH_GITHUB_ID"),
     secret: envOrThrow("AUTH_GITHUB_SECRET"),
