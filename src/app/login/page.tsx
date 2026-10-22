@@ -1,20 +1,15 @@
-//TODO A simple form for logging in users.
-import UserAvatar from "@/components/Login/UserAvatar";
-import LoginForm from "../../components/Login/LoginForm";
-import { OAuthLogin, logOutUser } from "@/actions/index";
-import { Session } from "next-auth";
-import { auth } from "@/auth";
+import LoginForm from "@/components/Auth/LoginForm";
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { paths } from "@/lib/paths";
+
 export default async function LoginPage() {
-  const session = await auth();
-  return (
-    <>
-      <LoginForm login={OAuthLogin} />
-      <UserAvatar />
-      {session ? (
-        <form action={logOutUser}>
-          <button type="submit">Log out</button>
-        </form>
-      ) : null}
-    </>
-  );
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  // Already signed in (including returning from the GitHub OAuth callback)
+  if (session) redirect(paths.userDashboard(session.user.id));
+
+  return <LoginForm />;
 }

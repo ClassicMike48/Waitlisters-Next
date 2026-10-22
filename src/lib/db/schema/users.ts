@@ -1,35 +1,20 @@
 import {
   integer,
+  text,
   pgTable,
   varchar,
   timestamp,
   primaryKey,
   pgEnum,
 } from "drizzle-orm/pg-core";
-
-export type NewUser = typeof usersTable.$inferInsert;
-export type User = typeof usersTable.$inferSelect;
-export const usersTable = pgTable("users", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 100 }),
-  firstName: varchar({ length: 255 }).notNull(),
-  lastName: varchar({ length: 255 }).notNull(),
-  age: integer().notNull(),
-  email: varchar({ length: 255 }).notNull().unique(),
-  username: varchar({ length: 50 }).notNull().unique(),
-  hashedPassword: varchar({ length: 255 }).notNull(), //TODO use argon2
-  createdAt: timestamp().notNull().defaultNow(),
-  updatedAt: timestamp()
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-});
+import { user } from "./auth/auth-schema";
 
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
 export const instructorTable = pgTable("instructors", {
-  userId: integer()
+  userId: text() // must match better-auth's text user.id
     .primaryKey()
-    .references(() => usersTable.id, { onDelete: "cascade" }), //An instructor is exactly one user
+    .references(() => user.id, { onDelete: "cascade" }), //An instructor is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
@@ -40,9 +25,9 @@ export const instructorTable = pgTable("instructors", {
 export type NewStudent = typeof studentsTable.$inferInsert;
 export type Student = typeof studentsTable.$inferSelect;
 export const studentsTable = pgTable("students", {
-  userId: integer()
+  userId: text() // must match better-auth's text user.id
     .primaryKey()
-    .references(() => usersTable.id, { onDelete: "cascade" }), //A student is exactly one user
+    .references(() => user.id, { onDelete: "cascade" }), //A student is exactly one user
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
@@ -72,12 +57,16 @@ export const instructorLevel = pgEnum("instructorRole", [
 export const instructorsToClasses = pgTable(
   "instructors_classes",
   {
-    instructorId: integer().references(() => instructorTable.userId, {
-      onDelete: "cascade",
-    }).notNull(),
-    classId: integer().references(() => classesTable.id, {
-      onDelete: "cascade",
-    }).notNull(),
+    instructorId: text()
+      .references(() => instructorTable.userId, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+    classId: integer()
+      .references(() => classesTable.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
     instructorRole: instructorLevel().notNull(),
   },
   (table) => [primaryKey({ columns: [table.instructorId, table.classId] })],
@@ -86,12 +75,16 @@ export const instructorsToClasses = pgTable(
 export const studentsToClasses = pgTable(
   "students_classes",
   {
-    studentId: integer().references(() => studentsTable.userId, {
-      onDelete: "cascade",
-    }).notNull(),
-    classId: integer().references(() => classesTable.id, {
-      onDelete: "cascade",
-    }).notNull(),
+    studentId: text()
+      .references(() => studentsTable.userId, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+    classId: integer()
+      .references(() => classesTable.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
   },
   (table) => [primaryKey({ columns: [table.studentId, table.classId] })],
 );

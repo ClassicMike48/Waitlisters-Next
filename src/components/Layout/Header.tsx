@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { paths } from "@/paths";
+import { paths } from "@/lib/paths";
 export default function Header() {
   return (
     <header className="bg-blue-500">

@@ -3,8 +3,9 @@ type databaseConfig = {
   password: string;
 };
 
-type OAuthConfig = {
+type authConfig = {
   authSecret: string;
+  authUrl: string;
   GitHub: {
     id: string;
     secret: string;
@@ -30,8 +31,9 @@ export const dbConfig: databaseConfig = {
   password: envOrThrow("DATABASE_PASSWORD"),
 };
 
-export const oauthConfig: OAuthConfig = {
-  authSecret: envOrThrow("AUTH_SECRET"),
+export const authConfig: authConfig = {
+  authSecret: envOrThrow("BETTER_AUTH_SECRET"),
+  authUrl: envOrThrow("BETTER_AUTH_URL"),
   GitHub: {
     id: envOrThrow("AUTH_GITHUB_ID"),
     secret: envOrThrow("AUTH_GITHUB_SECRET"),
