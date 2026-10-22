@@ -10,9 +10,7 @@ const specialChars = [..."!@#$%^&*-+=?.,/\\|~`'\"()[]{}<>_:"];
 
 it("compiles under both server and browser (v flag) semantics", () => {
   expect(() => new RegExp(passwordRegexStrict)).not.toThrow();
-  expect(
-    () => new RegExp(`^(?:${passwordRegexStrict})$`, "v"),
-  ).not.toThrow();
+  expect(() => new RegExp(`^(?:${passwordRegexStrict})$`, "v")).not.toThrow();
 });
 
 describe.each([
