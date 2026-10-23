@@ -10,3 +10,19 @@ export function pick<T extends object, K extends keyof T>(
   }
   return result as Pick<T, K>;
 }
+
+// Postgres unique_violation; drizzle wraps the driver error, so it's found on err.cause
+export function getUniqueViolation(err: unknown) {
+  const cause = err instanceof Error ? err.cause : undefined;
+  if (
+    cause &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    cause.code === "23505"
+  ) {
+    return {
+      constraint: (cause as { constraint_name?: string }).constraint_name,
+    };
+  }
+  return undefined;
+}

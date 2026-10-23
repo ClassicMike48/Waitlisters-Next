@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
-import { emailLogin, OAuthLogin } from "@/actions";
+import { emailLogin, OAuthLogin } from "@/actions/auth";
 import { Input, Label, Field, Button, Description } from "@headlessui/react";
 import { paths } from "@/lib/paths";
 

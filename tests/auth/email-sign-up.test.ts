@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
-import { emailSignUp } from "@/actions";
+import { emailSignUp } from "@/actions/auth";
 import { passwordRuleDescription } from "@/lib/auth/constants";
 
 // Factory mocks: the real auth module (and env.ts / the db client) is never loaded, so no DB is needed

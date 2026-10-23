@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import Link from "next/link";
-import { emailSignUp } from "@/actions";
+import { emailSignUp } from "@/actions/auth";
 import { Input, Label, Field, Button, Description } from "@headlessui/react";
 import {
   passwordRegexStrict,

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
-import { registerInstructor } from "@/actions";
+import { registerInstructor } from "@/actions/instructor";
 import { createInstructor } from "@/lib/db/query/instructors";
 import { paths } from "@/lib/paths";
 

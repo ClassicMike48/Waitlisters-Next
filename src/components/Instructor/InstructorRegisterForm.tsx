@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { registerInstructor } from "@/actions";
+import { registerInstructor } from "@/actions/instructor";
 import {
   Input,
   Label,

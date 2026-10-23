@@ -1,6 +1,6 @@
 //TODO Dash board page showing a list of classes for instructor / students as applicable
 import UserAvatar from "@/components/Auth/UserAvatar";
-import { logOutUser } from "@/actions";
+import { logOutUser } from "@/actions/auth";
 import { auth } from "@/lib/auth/auth";
 import { pick } from "@/lib/db/util/util";
 import { headers } from "next/headers";
