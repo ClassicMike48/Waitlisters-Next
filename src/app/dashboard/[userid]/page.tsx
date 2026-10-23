@@ -6,6 +6,9 @@ import { pick } from "@/lib/db/util/util";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { paths } from "@/lib/paths";
+import { getInstructorByUserId } from "@/lib/db/query/instructors";
+import InstructorCard from "@/components/Instructor/InstructorCard";
+import InstructorRegisterForm from "@/components/Instructor/InstructorRegisterForm";
 
 export default async function dashboard() {
   const session = await auth.api.getSession({
@@ -14,11 +17,18 @@ export default async function dashboard() {
   // src/proxy.ts already guards this route; this keeps the page safe on its own
   if (!session) redirect(paths.login());
 
+  const instructor = await getInstructorByUserId(session.user.id);
+
   return (
     <div>
       <h2>Dashboard</h2>
       <p>Signed in as {session.user.name}</p>
       <UserAvatar userInfo={pick(session.user, ["id", "name", "image"])} />
+      {instructor ? (
+        <InstructorCard instructor={pick(instructor, ["username", "bio"])} />
+      ) : (
+        <InstructorRegisterForm defaultUsername={session.user.name} />
+      )}
       <form action={logOutUser}>
         <button type="submit">Log out</button>
       </form>
