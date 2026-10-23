@@ -8,6 +8,27 @@
       "when": 1792013828773,
       "tag": "0000_lumpy_nightmare",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792785895649,
+      "tag": "0001_curvy_hellfire_club",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792786247030,
+      "tag": "0002_normal_tusk",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792786639068,
+      "tag": "0003_acoustic_turbo",
+      "breakpoints": true
     }
   ]
 }

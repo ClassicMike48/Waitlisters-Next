@@ -15,6 +15,8 @@ export const instructorTable = pgTable("instructors", {
   userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //An instructor is exactly one user
+  username: text().notNull().unique(), //Instructors should be allowed to use a different name than the name associated with their account
+  bio: text(), 
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
@@ -28,6 +30,8 @@ export const studentsTable = pgTable("students", {
   userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //A student is exactly one user
+  username: text().notNull().unique(), //Students should be allowed to use a different name than the name associated with their account
+  bio: text(), 
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
