@@ -9,10 +9,7 @@ import {
   Description,
   Textarea,
 } from "@headlessui/react";
-import {
-  instructorBioMaxLength,
-  instructorUsernameMaxLength,
-} from "@/lib/db/schema/constants";
+import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 
 export interface InstructorFormState {
   message?: string;
@@ -47,7 +44,7 @@ function InstructorRegisterForm({
           type="text"
           name="username"
           className="text-gray-300/30"
-          maxLength={instructorUsernameMaxLength}
+          maxLength={usernameMaxLength}
           defaultValue={formState.values?.username ?? defaultUsername}
           invalid={!!formState.error.username}
           required
@@ -63,7 +60,7 @@ function InstructorRegisterForm({
           name="bio"
           placeholder="Tell your students a little about yourself"
           className="text-gray-300/30"
-          maxLength={instructorBioMaxLength}
+          maxLength={bioMaxLength}
           defaultValue={formState.values?.bio}
           invalid={!!formState.error.bio}
         ></Textarea>

@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { paths } from "@/lib/paths";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
+import { getClassesByInstructorId } from "@/lib/db/query/classes";
 import InstructorCard from "@/components/Instructor/InstructorCard";
 import InstructorRegisterForm from "@/components/Instructor/InstructorRegisterForm";
 
@@ -18,6 +19,9 @@ export default async function dashboard() {
   if (!session) redirect(paths.login());
 
   const instructor = await getInstructorByUserId(session.user.id);
+  const classes = instructor
+    ? await getClassesByInstructorId(instructor.userId)
+    : [];
 
   return (
     <div>
@@ -25,7 +29,10 @@ export default async function dashboard() {
       <p>Signed in as {session.user.name}</p>
       <UserAvatar userInfo={pick(session.user, ["id", "name", "image"])} />
       {instructor ? (
-        <InstructorCard instructor={pick(instructor, ["username", "bio"])} />
+        <InstructorCard
+          instructor={pick(instructor, ["userId", "username", "bio"])}
+          classes={classes}
+        />
       ) : (
         <InstructorRegisterForm defaultUsername={session.user.name} />
       )}

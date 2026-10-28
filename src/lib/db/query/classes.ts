@@ -1,0 +1,56 @@
+import { eq } from "drizzle-orm";
+import { db } from "..";
+import {
+  classesTable,
+  instructorsToClasses,
+  instructorLevel,
+  Class,
+  NewClass,
+} from "@/lib/db/schema/users";
+
+export type InstructorRole = (typeof instructorLevel.enumValues)[number];
+export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
+  instructorRole: InstructorRole;
+};
+
+/**
+ * A query to get every class an instructor is attached to, along with their role in it
+ * @param instructorId - instructor (better-auth user) ID to look up
+ * @returns the instructor's classes ordered by name, or an empty array if they have none
+ */
+export async function getClassesByInstructorId(
+  instructorId: string,
+): Promise<InstructorClass[]> {
+  return await db
+    .select({
+      id: classesTable.id,
+      name: classesTable.name,
+      description: classesTable.description,
+      instructorRole: instructorsToClasses.instructorRole,
+    })
+    .from(instructorsToClasses)
+    .innerJoin(classesTable, eq(instructorsToClasses.classId, classesTable.id))
+    .where(eq(instructorsToClasses.instructorId, instructorId))
+    .orderBy(classesTable.name);
+}
+
+/**
+ * A query to create a class and make the given instructor its main instructor
+ * @param instructorId - instructor (better-auth user) ID that owns the new class
+ * @param newClass - class info to insert
+ * @returns The created class. Throws on a unique violation (class name is taken), in which case nothing is inserted
+ */
+export async function createClassForInstructor(
+  instructorId: string,
+  newClass: Pick<NewClass, "name" | "description">,
+): Promise<Class> {
+  return await db.transaction(async (tx) => {
+    const [created] = await tx.insert(classesTable).values(newClass).returning();
+    await tx.insert(instructorsToClasses).values({
+      instructorId,
+      classId: created.id,
+      instructorRole: "main",
+    });
+    return created;
+  });
+}

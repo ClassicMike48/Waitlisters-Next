@@ -6,10 +6,7 @@ import * as z from "zod";
 import { paths } from "@/lib/paths";
 import { InstructorFormState } from "@/components/Instructor/InstructorRegisterForm";
 import { createInstructor } from "@/lib/db/query/instructors";
-import {
-  instructorBioMaxLength,
-  instructorUsernameMaxLength,
-} from "@/lib/db/schema/constants";
+import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
 import { genericErrorMessage } from "./constants";
 
@@ -28,16 +25,13 @@ export async function registerInstructor(
       .trim()
       .min(1, "Username is required")
       .max(
-        instructorUsernameMaxLength,
-        `Username must be at most ${instructorUsernameMaxLength} characters`,
+        usernameMaxLength,
+        `Username must be at most ${usernameMaxLength} characters`,
       ),
     bio: z
       .string()
       .trim()
-      .max(
-        instructorBioMaxLength,
-        `Bio must be at most ${instructorBioMaxLength} characters`,
-      ),
+      .max(bioMaxLength, `Bio must be at most ${bioMaxLength} characters`),
   });
 
   const username = (formData.get("username") as string) ?? "";
