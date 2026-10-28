@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { registerInstructor } from "@/actions/instructor";
 import { createInstructor } from "@/lib/db/query/instructors";
 import { paths } from "@/lib/paths";
+import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 
 // Factory mocks: the real auth module and db client are never loaded, so no DB is needed
 vi.mock("@/lib/auth/auth", () => ({
@@ -54,7 +55,16 @@ describe("registerInstructor", () => {
 
   it.each([
     ["username is blank", { username: "   ", bio: "" }, "username"],
-    ["bio is too long", { username: "prof", bio: "a".repeat(501) }, "bio"],
+    [
+      "username is too long",
+      { username: "a".repeat(usernameMaxLength + 1), bio: "" },
+      "username",
+    ],
+    [
+      "bio is too long",
+      { username: "prof", bio: "a".repeat(bioMaxLength + 1) },
+      "bio",
+    ],
   ] as const)("rejects when %s", async (_, fields, field) => {
     const result = await register(fields);
 

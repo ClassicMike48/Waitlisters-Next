@@ -1,3 +1,5 @@
 // Length limits shared by server-side Zod validation and client-side maxLength attributes
-export const instructorUsernameMaxLength = 50;
-export const instructorBioMaxLength = 500;
+export const usernameMaxLength = 50;
+export const bioMaxLength = 500;
+export const classNameMaxLength = 255;
+export const classDescriptionMaxLength = 500;

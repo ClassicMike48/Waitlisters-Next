@@ -8,6 +8,12 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth/auth-schema";
+import {
+  classDescriptionMaxLength,
+  classNameMaxLength,
+  bioMaxLength,
+  usernameMaxLength,
+} from "./constants";
 
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
@@ -15,8 +21,8 @@ export const instructorTable = pgTable("instructors", {
   userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //An instructor is exactly one user
-  username: text().notNull().unique(), //Instructors should be allowed to use a different name than the name associated with their account
-  bio: text(), 
+  username: varchar({ length: usernameMaxLength }).notNull().unique(), //Instructors should be allowed to use a different name than the name associated with their account
+  bio: varchar({ length: bioMaxLength }),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
@@ -30,8 +36,8 @@ export const studentsTable = pgTable("students", {
   userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //A student is exactly one user
-  username: text().notNull().unique(), //Students should be allowed to use a different name than the name associated with their account
-  bio: text(), 
+  username: varchar({length: usernameMaxLength}).notNull().unique(), //Students should be allowed to use a different name than the name associated with their account
+  bio: varchar({length: bioMaxLength}),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
@@ -43,8 +49,8 @@ export type NewClass = typeof classesTable.$inferInsert;
 export type Class = typeof classesTable.$inferSelect;
 export const classesTable = pgTable("classes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 100 }),
-  name: varchar({ length: 255 }).notNull().unique(),
-  description: varchar({ length: 500 }),
+  name: varchar({ length: classNameMaxLength }).notNull().unique(),
+  description: varchar({ length: classDescriptionMaxLength }),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()
