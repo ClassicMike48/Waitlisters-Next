@@ -3,6 +3,7 @@ import { db } from "..";
 import {
   classesTable,
   instructorsToClasses,
+  studentsToClasses,
   instructorLevel,
   Class,
   NewClass,
@@ -12,6 +13,7 @@ export type InstructorRole = (typeof instructorLevel.enumValues)[number];
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
   instructorRole: InstructorRole;
 };
+export type StudentClass = Pick<Class, "id" | "name" | "description">;
 
 /**
  * A query to get every class an instructor is attached to, along with their role in it
@@ -31,6 +33,26 @@ export async function getClassesByInstructorId(
     .from(instructorsToClasses)
     .innerJoin(classesTable, eq(instructorsToClasses.classId, classesTable.id))
     .where(eq(instructorsToClasses.instructorId, instructorId))
+    .orderBy(classesTable.name);
+}
+
+/**
+ * A query to get every class a student is enrolled in
+ * @param studentId - student (better-auth user) ID to look up
+ * @returns the student's classes ordered by name, or an empty array if they have none
+ */
+export async function getClassesByStudentId(
+  studentId: string,
+): Promise<StudentClass[]> {
+  return await db
+    .select({
+      id: classesTable.id,
+      name: classesTable.name,
+      description: classesTable.description,
+    })
+    .from(studentsToClasses)
+    .innerJoin(classesTable, eq(studentsToClasses.classId, classesTable.id))
+    .where(eq(studentsToClasses.studentId, studentId))
     .orderBy(classesTable.name);
 }
 
