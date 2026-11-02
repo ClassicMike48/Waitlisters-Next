@@ -29,6 +29,13 @@
       "when": 1792786639068,
       "tag": "0003_acoustic_turbo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793655980966,
+      "tag": "0004_fat_puppet_master",
+      "breakpoints": true
     }
   ]
 }
