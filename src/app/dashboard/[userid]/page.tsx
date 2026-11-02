@@ -7,9 +7,15 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { paths } from "@/lib/paths";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
-import { getClassesByInstructorId } from "@/lib/db/query/classes";
+import { getStudentByUserId } from "@/lib/db/query/students";
+import {
+  getClassesByInstructorId,
+  getClassesByStudentId,
+} from "@/lib/db/query/classes";
 import InstructorCard from "@/components/Instructor/InstructorCard";
 import InstructorRegisterForm from "@/components/Instructor/InstructorRegisterForm";
+import StudentCard from "@/components/Student/StudentCard";
+import StudentRegisterForm from "@/components/Student/StudentRegisterForm";
 
 export default async function dashboard() {
   const session = await auth.api.getSession({
@@ -18,10 +24,15 @@ export default async function dashboard() {
   // src/proxy.ts already guards this route; this keeps the page safe on its own
   if (!session) redirect(paths.login());
 
-  const instructor = await getInstructorByUserId(session.user.id);
-  const classes = instructor
-    ? await getClassesByInstructorId(instructor.userId)
-    : [];
+  // A user can be an instructor, a student, or both
+  const [instructor, student] = await Promise.all([
+    getInstructorByUserId(session.user.id),
+    getStudentByUserId(session.user.id),
+  ]);
+  const [instructorClasses, studentClasses] = await Promise.all([
+    instructor ? getClassesByInstructorId(instructor.userId) : [],
+    student ? getClassesByStudentId(student.userId) : [],
+  ]);
 
   return (
     <div>
@@ -31,10 +42,18 @@ export default async function dashboard() {
       {instructor ? (
         <InstructorCard
           instructor={pick(instructor, ["userId", "username", "bio"])}
-          classes={classes}
+          classes={instructorClasses}
         />
       ) : (
         <InstructorRegisterForm defaultUsername={session.user.name} />
+      )}
+      {student ? (
+        <StudentCard
+          student={pick(student, ["userId", "username", "bio"])}
+          classes={studentClasses}
+        />
+      ) : (
+        <StudentRegisterForm defaultUsername={session.user.name} />
       )}
       <form action={logOutUser}>
         <button type="submit">Log out</button>
