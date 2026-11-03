@@ -8,6 +8,7 @@ import {
   Class,
   NewClass,
 } from "@/lib/db/schema/users";
+import { getUniqueViolation } from "@/lib/db/util/util";
 
 export type InstructorRole = (typeof instructorLevel.enumValues)[number];
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
@@ -56,23 +57,38 @@ export async function getClassesByStudentId(
     .orderBy(classesTable.name);
 }
 
+const maxJoinCodeAttempts = 5;
+
 /**
  * A query to create a class and make the given instructor its main instructor
  * @param instructorId - instructor (better-auth user) ID that owns the new class
  * @param newClass - class info to insert
- * @returns The created class. Throws on a unique violation (class name is taken), in which case nothing is inserted
+ * @returns The created class. Throws on a unique violation (class name is taken), in which case nothing is inserted.
+ * A join code collision is retried with a freshly generated code, up to maxJoinCodeAttempts times
  */
 export async function createClassForInstructor(
   instructorId: string,
   newClass: Pick<NewClass, "name" | "description">,
 ): Promise<Class> {
-  return await db.transaction(async (tx) => {
-    const [created] = await tx.insert(classesTable).values(newClass).returning();
-    await tx.insert(instructorsToClasses).values({
-      instructorId,
-      classId: created.id,
-      instructorRole: "main",
-    });
-    return created;
-  });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      // A failed statement aborts the whole transaction, so each retry runs a new one
+      return await db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(classesTable)
+          .values(newClass)
+          .returning();
+        await tx.insert(instructorsToClasses).values({
+          instructorId,
+          classId: created.id,
+          instructorRole: "main",
+        });
+        return created;
+      });
+    } catch (err) {
+      const joinCodeTaken =
+        getUniqueViolation(err)?.constraint === "classes_joinCode_unique";
+      if (!joinCodeTaken || attempt >= maxJoinCodeAttempts) throw err;
+    }
+  }
 }

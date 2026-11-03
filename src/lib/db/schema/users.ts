@@ -13,7 +13,9 @@ import {
   classNameMaxLength,
   bioMaxLength,
   usernameMaxLength,
+  joinCodeLength,
 } from "./constants";
+import { generateJoinCode } from "../util/util";
 
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
@@ -51,6 +53,10 @@ export const classesTable = pgTable("classes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity({ startWith: 100 }),
   name: varchar({ length: classNameMaxLength }).notNull().unique(),
   description: varchar({ length: classDescriptionMaxLength }),
+  joinCode: varchar({ length: joinCodeLength }) //Students join a class by entering this code
+    .notNull()
+    .unique()
+    .$defaultFn(generateJoinCode),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()

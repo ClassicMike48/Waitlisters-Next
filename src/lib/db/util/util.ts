@@ -1,3 +1,9 @@
+import { randomInt } from "node:crypto";
+import {
+  joinCodeAlphabet,
+  joinCodeLength,
+} from "../schema/constants";
+
 //Returns:  {} <= Result <= source
 export function pick<T extends object, K extends keyof T>(
   source: T,
@@ -25,4 +31,13 @@ export function getUniqueViolation(err: unknown) {
     };
   }
   return undefined;
+}
+
+// Random class join code; randomInt is crypto-secure and unbiased, so codes aren't guessable
+export function generateJoinCode() {
+  let code = "";
+  for (let i = 0; i < joinCodeLength; i++) {
+    code += joinCodeAlphabet[randomInt(joinCodeAlphabet.length)];
+  }
+  return code;
 }
