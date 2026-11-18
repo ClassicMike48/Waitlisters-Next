@@ -1,28 +1,23 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+- This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+- This project's **Modern Web Guidance** Baseline target is Baseline Widely available 
 
 ## Commands
 
+- Refer to @package.json for project commands. 
 ```bash
-npm run dev          # Start development server (http://localhost:3000, Turbopack)
-npm run build        # Production build
-npm start            # Start production server
 npm run lint         # Run ESLint
-
 npm run test         # Run the vitest suite once
 npm run db:generate  # Generate a new Drizzle migration from schema changes
 npm run db:migrate   # Apply pending Drizzle migrations
 npm run db:view      # Open Drizzle Studio
 npm run db:test      # generate -> migrate -> test, in sequence
-
-npm run db:up  # Start the local Postgres instance defined in compose.yaml
-npm run db:new # Create a new Postgres container and update it with the latest db changes. Does not overwrite existing container
 ```
 
-A single test file can be run directly with vitest, e.g. `npx vitest run tests/db/users.test.ts`. `tests/proxy/proxy.test.ts` mocks better-auth and runs without a DB; `tests/proxy/proxy.integration.test.ts` signs up a real user and needs Postgres.
-
-The DB-backed scripts (`db:*`, and any test that touches `src/lib/db`) require `DATABASE_URL`/`DATABASE_PASSWORD` in `.env.local` and a running Postgres (`docker compose up -d` brings one up matching `compose.yaml`).
+## Style Guide
+- After edits run ESLint on project
+- Prefer camelCase TS variable names over snake_case
 
 ## Architecture
 
@@ -31,8 +26,7 @@ The DB-backed scripts (`db:*`, and any test that touches `src/lib/db`) require `
 ### Stack
 
 - **Next.js 16** (App Router), **React 19**, **TypeScript** strict mode
-- **Tailwind CSS 4** via PostCSS, with Prettier + `prettier-plugin-tailwindcss` for class sorting
-- **Headless UI** (`@headlessui/react`) for unstyled, accessible form primitives (`Field`, `Label`, `Input`, `Button`, `Tab*`)
+
 - **better-auth** for authentication (email/password + GitHub OAuth), backed by its own Drizzle adapter
 - **Drizzle ORM** over `postgres-js`, with **drizzle-kit** for migrations/studio
 - **Zod** for form/input validation in server actions
@@ -66,6 +60,3 @@ The DB-backed scripts (`db:*`, and any test that touches `src/lib/db`) require `
 - Password complexity is centralized as a single regex string in `src/lib/auth/constants.ts` (`passwordRegexStrict`), reused both server-side (Zod `.regex()`) and client-side (the `pattern` attribute on the password `Input`) so the two stay in sync.
 - `.agents/skills/` (tracked via `skills-lock.json`) contains better-auth's own imported skills (best practices, email/password, organization, two-factor) — consult these for better-auth-specific questions rather than general knowledge, since the library's APIs shift between versions.
 
-### Current state
-
-Auth (email/password login + registration, GitHub OAuth) is mid-implementation on the `credentials` branch: the login/register UI and server actions exist but aren't fully wired end-to-end (see TODOs and commented-out code in `src/app/login/page.tsx`, `src/app/register/page.tsx`, and `src/actions/auth.ts`). The dashboard routes under `src/app/dashboard/` are placeholder stubs. `tests/db/users.test.ts` predates the better-auth migration and imports from a schema shape (`@/db/schema/users`, `@/db/query/users`) that no longer matches the current `src/lib/db` layout.
