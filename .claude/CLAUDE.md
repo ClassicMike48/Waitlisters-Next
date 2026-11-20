@@ -1,11 +1,12 @@
 # CLAUDE.md
 
 - This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-- This project's **Modern Web Guidance** Baseline target is Baseline Widely available 
+- This project's **Modern Web Guidance** Baseline target is Baseline Widely available
 
 ## Commands
 
-- Refer to @package.json for project commands. 
+- Refer to @package.json for project commands.
+
 ```bash
 npm run lint         # Run ESLint
 npm run test         # Run the vitest suite once
@@ -16,21 +17,13 @@ npm run db:test      # generate -> migrate -> test, in sequence
 ```
 
 ## Style Guide
+
 - After edits run ESLint on project
 - Prefer camelCase TS variable names over snake_case
 
 ## Architecture
 
 **Waitlisters** is a virtual queue management system for office hours. Students join digital queues, view their position and estimated wait times, and get notified when it's their turn. Instructors manage queues through a dashboard.
-
-### Stack
-
-- **Next.js 16** (App Router), **React 19**, **TypeScript** strict mode
-
-- **better-auth** for authentication (email/password + GitHub OAuth), backed by its own Drizzle adapter
-- **Drizzle ORM** over `postgres-js`, with **drizzle-kit** for migrations/studio
-- **Zod** for form/input validation in server actions
-- **Vitest** for tests (not yet wired into CI)
 
 ### Path aliases
 
@@ -43,20 +36,8 @@ npm run db:test      # generate -> migrate -> test, in sequence
 
 `env.ts` at the repo root (not under `src/`) is the single source of env config. It calls `process.loadEnvFile("./.env.local")` itself and exports `dbConfig`/`authConfig`, throwing at import time if a required variable is missing. Import it as `@env` rather than reading `process.env` directly elsewhere.
 
-### Database layer (`src/lib/db`)
-
-- `src/lib/db/schema/index.ts` aggregates every schema module into one `schema` object; new tables are added by exporting them from a module under `schema/` and spreading that module in here. This aggregate `schema` is what both `drizzle(...)` (`src/lib/db/index.ts`) and `drizzle.config.ts` consume.
-- `schema/auth/auth-schema.ts` holds better-auth's own tables (`user`, `session`, `account`, `verification`) — generated/owned by better-auth, not app domain logic.
-- `schema/users.ts` holds the app's domain tables (`instructors`, `students`, `classes`, and the `instructors_classes`/`students_classes` join tables) and references `user` from the auth schema for foreign keys.
-- The Drizzle client is created with `casing: "snake_case"`, so camelCase TS column names map automatically to snake_case DB columns — don't hand-roll the snake_case names yourself in schema or migrations.
-- `src/lib/db/query/users.ts` is a deprecated pre-better-auth user CRUD module, commented out in place (see its header comment) pending a rewrite against the new schema.
+### Database layer (`src/lib/db`, `drizzle/migrations/`)
 
 ### Auth (`src/lib/auth`, `src/actions`)
 
-- `src/lib/auth/auth.ts` configures the server-side `better-auth` instance (Drizzle adapter, email/password, GitHub social provider, `nextCookies()` plugin for automatic cookie forwarding). `src/app/api/auth/[...all]/route.ts` exposes it to Next's router via `toNextJsHandler`.
-- `src/lib/auth/better-auth-client.ts` exposes the client-side `createAuthClient()` (`signIn`/`signOut`/`useSession`) for use in client components.
-- Server actions live under `src/actions/`, one `"use server"` file per use case: `auth.ts` (`emailLogin`, `emailSignUp`, `OAuthLogin`, `logOutUser`) and `instructor.ts` (`registerInstructor`). They validate `FormData` with Zod before calling into better-auth or the db query layer, and return a form-state object consumed by `useActionState` in the corresponding form component. `"use server"` files may only export async functions, so shared non-function values (e.g. `genericErrorMessage`) live in plain modules like `src/actions/constants.ts`.
-- `src/proxy.ts` (Next 16's replacement for `middleware.ts`, always on the Node runtime) is the route guard: it validates the full session via `auth.api.getSession`, sends signed-out users from `/dashboard/*` to `/login`, sends signed-in users from `/login`/`/register` to their dashboard, and redirects `/dashboard/{otherId}` to the user's own dashboard. Pages and server actions still check the session themselves; class-level (instructor/student) access is not handled there.
-- Password complexity is centralized as a single regex string in `src/lib/auth/constants.ts` (`passwordRegexStrict`), reused both server-side (Zod `.regex()`) and client-side (the `pattern` attribute on the password `Input`) so the two stay in sync.
 - `.agents/skills/` (tracked via `skills-lock.json`) contains better-auth's own imported skills (best practices, email/password, organization, two-factor) — consult these for better-auth-specific questions rather than general knowledge, since the library's APIs shift between versions.
-

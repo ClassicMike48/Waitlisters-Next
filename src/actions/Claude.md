@@ -1,2 +1,3 @@
 # Server Actions
-- Always use Zod to validate form submissions 
+
+- Always use Zod to validate form submissions
