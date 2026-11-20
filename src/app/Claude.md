@@ -1,5 +1,5 @@
-#Front End 
+# Front-End 
 
-##Convention
+## Convention
 - Use **Tailwind CSS** for css styling. Use Prettier + `prettier-login-tailwindcss` for uniform class sorting
 - Prioritize **Headless UI** for unstyled, accessible form primitives over creating elements from scratch.

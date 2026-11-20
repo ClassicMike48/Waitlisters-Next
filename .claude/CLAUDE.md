@@ -1,17 +1,13 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-/package.json 
+- This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+- This project's **Modern Web Guidance** Baseline target is Baseline Widely available 
+
 ## Commands
 
 - Refer to @package.json for project commands. 
-
-
-
 ```bash
-
 npm run lint         # Run ESLint
-
 npm run test         # Run the vitest suite once
 npm run db:generate  # Generate a new Drizzle migration from schema changes
 npm run db:migrate   # Apply pending Drizzle migrations
@@ -64,8 +60,3 @@ npm run db:test      # generate -> migrate -> test, in sequence
 - Password complexity is centralized as a single regex string in `src/lib/auth/constants.ts` (`passwordRegexStrict`), reused both server-side (Zod `.regex()`) and client-side (the `pattern` attribute on the password `Input`) so the two stay in sync.
 - `.agents/skills/` (tracked via `skills-lock.json`) contains better-auth's own imported skills (best practices, email/password, organization, two-factor) — consult these for better-auth-specific questions rather than general knowledge, since the library's APIs shift between versions.
 
-### Current state
-
-Auth (email/password login + registration, GitHub OAuth) is mid-implementation on the `credentials` branch: the login/register UI and server actions exist but aren't fully wired end-to-end (see TODOs and commented-out code in `src/app/login/page.tsx`, `src/app/register/page.tsx`, and `src/actions/auth.ts`). The dashboard routes under `src/app/dashboard/` are placeholder stubs. 
-
-`tests/db/users.test.ts` predates the better-auth migration and imports from a schema shape (`@/db/schema/users`, `@/db/query/users`) that no longer matches the current `src/lib/db` layout.
