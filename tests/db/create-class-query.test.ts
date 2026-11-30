@@ -8,7 +8,7 @@ vi.mock("@/lib/db", () => ({ db: { transaction: vi.fn() } }));
 const transaction = vi.mocked(db.transaction);
 const USER_ID = "user-123";
 const NEW_CLASS = { name: "CS 101", description: null };
-const CREATED = { id: 100, ...NEW_CLASS, joinCode: "aB3dE9" };
+const CREATED = { id: 100, ...NEW_CLASS, joinCode: "AB3DE9" };
 
 function uniqueViolation(constraint_name: string) {
   return new Error("Failed query", {
