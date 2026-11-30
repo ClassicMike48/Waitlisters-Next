@@ -2,11 +2,17 @@
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
 import { ClassFormState } from "@/components/Instructor/CreateClassForm";
+import { RegenerateJoinCodeState } from "@/components/Instructor/RegenerateJoinCodeForm";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
-import { createClassForInstructor } from "@/lib/db/query/classes";
+import {
+  createClassForInstructor,
+  getInstructorRoleInClass,
+  regenerateJoinCode,
+} from "@/lib/db/query/classes";
 import {
   classDescriptionMaxLength,
   classNameMaxLength,
@@ -86,4 +92,38 @@ export async function createClass(
   }
   // redirect() throws NEXT_REDIRECT, so it must stay outside the try/catch
   redirect(paths.viewClassPageAsInstructor(userId, String(classId)));
+}
+
+export async function regenerateClassJoinCode(
+  prevState: RegenerateJoinCodeState,
+  formData: FormData,
+): Promise<RegenerateJoinCodeState> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect(paths.login());
+  const userId = session.user.id;
+
+  const regenerateForm = z.object({
+    classId: z.coerce.number().int().positive(),
+  });
+  const result = regenerateForm.safeParse({ classId: formData.get("classId") });
+  if (!result.success) return { message: genericErrorMessage };
+  const { classId } = result.data;
+
+  // Only the main instructor can see the code, so only they may replace it
+  const role = await getInstructorRoleInClass(userId, classId);
+  if (role !== "main") {
+    return {
+      message: "Only the main instructor can regenerate the join code",
+    };
+  }
+
+  try {
+    await regenerateJoinCode(classId);
+  } catch (err) {
+    console.error("regenerateClassJoinCode failed:", err);
+    return { message: genericErrorMessage };
+  }
+  // Re-render the class page so it shows the new code
+  revalidatePath(paths.viewClassPageAsInstructor(userId, String(classId)));
+  return { success: true };
 }

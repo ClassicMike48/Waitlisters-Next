@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "..";
 import {
   classesTable,
@@ -8,7 +8,7 @@ import {
   Class,
   NewClass,
 } from "@/lib/db/schema/users";
-import { getUniqueViolation } from "@/lib/db/util/util";
+import { generateJoinCode, withJoinCodeRetry } from "@/lib/db/util/util";
 
 export type InstructorRole = (typeof instructorLevel.enumValues)[number];
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
@@ -57,8 +57,6 @@ export async function getClassesByStudentId(
     .orderBy(classesTable.name);
 }
 
-const maxJoinCodeAttempts = 5;
-
 /**
  * A query to create a class and make the given instructor its main instructor
  * @param instructorId - instructor (better-auth user) ID that owns the new class
@@ -70,25 +68,59 @@ export async function createClassForInstructor(
   instructorId: string,
   newClass: Pick<NewClass, "name" | "description">,
 ): Promise<Class> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      // A failed statement aborts the whole transaction, so each retry runs a new one
-      return await db.transaction(async (tx) => {
-        const [created] = await tx
-          .insert(classesTable)
-          .values(newClass)
-          .returning();
-        await tx.insert(instructorsToClasses).values({
-          instructorId,
-          classId: created.id,
-          instructorRole: "main",
-        });
-        return created;
+  // A failed statement aborts the whole transaction, so each retry runs a new one
+  return await withJoinCodeRetry(() =>
+    db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(classesTable)
+        .values(newClass)
+        .returning();
+      await tx.insert(instructorsToClasses).values({
+        instructorId,
+        classId: created.id,
+        instructorRole: "main",
       });
-    } catch (err) {
-      const joinCodeTaken =
-        getUniqueViolation(err)?.constraint === "classes_joinCode_unique";
-      if (!joinCodeTaken || attempt >= maxJoinCodeAttempts) throw err;
-    }
-  }
+      return created;
+    }),
+  );
+}
+
+/**
+ * A query to get an instructor's role in a class
+ * @param instructorId - instructor (better-auth user) ID to look up
+ * @param classId - class to look up
+ * @returns the instructor's role, or undefined if they aren't attached to the class
+ */
+export async function getInstructorRoleInClass(
+  instructorId: string,
+  classId: number,
+): Promise<InstructorRole | undefined> {
+  const [row] = await db
+    .select({ instructorRole: instructorsToClasses.instructorRole })
+    .from(instructorsToClasses)
+    .where(
+      and(
+        eq(instructorsToClasses.instructorId, instructorId),
+        eq(instructorsToClasses.classId, classId),
+      ),
+    );
+  return row?.instructorRole;
+}
+
+/**
+ * A query to replace a class's join code with a freshly generated one. The old code stops working immediately;
+ * enrolled students are unaffected.
+ * @param classId - class whose code is replaced
+ * @returns the new join code. A collision is retried with another code, up to maxJoinCodeAttempts times
+ */
+export async function regenerateJoinCode(classId: number): Promise<string> {
+  return await withJoinCodeRetry(async () => {
+    const [updated] = await db
+      .update(classesTable)
+      .set({ joinCode: generateJoinCode() })
+      .where(eq(classesTable.id, classId))
+      .returning({ joinCode: classesTable.joinCode });
+    if (!updated) throw new Error(`Class ${classId} does not exist`);
+    return updated.joinCode;
+  });
 }
