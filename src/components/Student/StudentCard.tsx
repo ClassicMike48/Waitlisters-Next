@@ -7,6 +7,7 @@ import {
 import { Student } from "@/lib/db/schema/users";
 import { StudentClass } from "@/lib/db/query/classes";
 import { paths } from "@/lib/paths";
+import JoinClassForm from "./JoinClassForm";
 
 interface StudentCardProps {
   student: Pick<Student, "userId" | "username" | "bio">;
@@ -41,7 +42,7 @@ export default function StudentCard({ student, classes }: StudentCardProps) {
           )}
         </DisclosurePanel>
       </Disclosure>
-      {/* TODO Enroll in a class form */}
+      <JoinClassForm />
     </section>
   );
 }
