@@ -1,2 +1,0 @@
-# Components
-@../app/Claude.md
