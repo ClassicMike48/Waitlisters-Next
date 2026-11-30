@@ -161,3 +161,61 @@ export async function regenerateJoinCode(classId: number): Promise<string> {
     return updated.joinCode;
   });
 }
+
+/**
+ * A query to find the class a join code belongs to
+ * @param joinCode - normalized (trimmed, uppercased) join code
+ * @returns the class's ID, or undefined if no class has that code
+ */
+export async function getClassByJoinCode(
+  joinCode: string,
+): Promise<Pick<Class, "id"> | undefined> {
+  const [row] = await db
+    .select({ id: classesTable.id })
+    .from(classesTable)
+    .where(eq(classesTable.joinCode, joinCode));
+  return row;
+}
+
+/**
+ * A query to enroll a student in a class
+ * @param studentId - student (better-auth user) ID to enroll
+ * @param classId - class to enroll in
+ * An existing enrollment is left as is, so enrolling twice is not an error
+ */
+export async function enrollStudent(
+  studentId: string,
+  classId: number,
+): Promise<void> {
+  await db
+    .insert(studentsToClasses)
+    .values({ studentId, classId })
+    .onConflictDoNothing();
+}
+
+/**
+ * A query to get one class a student is enrolled in
+ * @param studentId - student (better-auth user) ID to look up
+ * @param classId - class to look up
+ * @returns the class, or undefined if the student isn't enrolled in it
+ */
+export async function getClassForStudent(
+  studentId: string,
+  classId: number,
+): Promise<StudentClass | undefined> {
+  const [row] = await db
+    .select({
+      id: classesTable.id,
+      name: classesTable.name,
+      description: classesTable.description,
+    })
+    .from(studentsToClasses)
+    .innerJoin(classesTable, eq(studentsToClasses.classId, classesTable.id))
+    .where(
+      and(
+        eq(studentsToClasses.studentId, studentId),
+        eq(studentsToClasses.classId, classId),
+      ),
+    );
+  return row;
+}
