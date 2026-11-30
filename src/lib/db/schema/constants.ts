@@ -4,5 +4,6 @@ export const bioMaxLength = 500;
 export const classNameMaxLength = 255;
 export const classDescriptionMaxLength = 500;
 export const joinCodeLength = 6;
-export const joinCodeAlphabet =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+// Uppercase only, without look-alikes (O/0, I/L/1), since students often copy codes off a projector or whiteboard.
+// Student input is uppercased before lookup (see src/lib/join-code.ts), so L is excluded to avoid confusion with a typed l.
+export const joinCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
