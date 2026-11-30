@@ -3,7 +3,9 @@ import { joinCodeAlphabet, joinCodeLength } from "@/lib/db/schema/constants";
 
 export const invalidJoinCodeMessage = `Join codes are ${joinCodeLength} letters and numbers`;
 
-const joinCodePattern = new RegExp(`^[${joinCodeAlphabet}]{${joinCodeLength}}$`);
+const joinCodePattern = new RegExp(
+  `^[${joinCodeAlphabet}]{${joinCodeLength}}$`,
+);
 
 /**
  * Validates a join code typed by a student. Surrounding whitespace is trimmed and the code is
