@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { generateJoinCode } from "@/lib/db/util/util";
-import { joinCodeInput } from "@/lib/join-code";
+import { generateJoinCode } from "@/lib/db/util/join-code";
+import { joinCodeInput } from "@/lib/db/util/join-code";
 
 // Uppercase only, without the look-alikes O/0 and I/L/1
 const joinCodePattern = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;

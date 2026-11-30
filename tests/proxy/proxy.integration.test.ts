@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { eq, like } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
-import { user } from "@/lib/db/schema/auth/auth-schema";
+import { user } from "@/lib/auth/auth-schema";
 import { proxy } from "@/proxy";
 import { makeRequest, expectRedirect, expectPassThrough } from "./helpers";
 

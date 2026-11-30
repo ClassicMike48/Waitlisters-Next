@@ -7,7 +7,7 @@ import {
   primaryKey,
   pgEnum,
 } from "drizzle-orm/pg-core";
-import { user } from "./auth/auth-schema";
+import { user } from "../../auth/auth-schema";
 import {
   classDescriptionMaxLength,
   classNameMaxLength,
@@ -15,7 +15,7 @@ import {
   usernameMaxLength,
   joinCodeLength,
 } from "./constants";
-import { generateJoinCode } from "../util/util";
+import { generateJoinCode } from "@/lib/db/util/join-code";
 
 export type NewInstructor = typeof instructorTable.$inferInsert;
 export type Instructor = typeof instructorTable.$inferSelect;
@@ -38,8 +38,8 @@ export const studentsTable = pgTable("students", {
   userId: text() // must match better-auth's text user.id
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }), //A student is exactly one user
-  username: varchar({length: usernameMaxLength}).notNull().unique(), //Students should be allowed to use a different name than the name associated with their account
-  bio: varchar({length: bioMaxLength}),
+  username: varchar({ length: usernameMaxLength }).notNull().unique(), //Students should be allowed to use a different name than the name associated with their account
+  bio: varchar({ length: bioMaxLength }),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp()
     .notNull()

@@ -8,7 +8,7 @@ import {
   Class,
   NewClass,
 } from "@/lib/db/schema/users";
-import { generateJoinCode, withJoinCodeRetry } from "@/lib/db/util/util";
+import { generateJoinCode, withJoinCodeRetry } from "@/lib/db/util/join-code";
 
 export type InstructorRole = (typeof instructorLevel.enumValues)[number];
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
