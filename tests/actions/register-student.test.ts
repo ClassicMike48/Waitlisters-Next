@@ -3,7 +3,6 @@ import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { registerStudent } from "@/actions/student";
 import { createStudent } from "@/lib/db/query/students";
-import { genericErrorMessage } from "@/actions/constants";
 import { paths } from "@/lib/paths";
 import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 
