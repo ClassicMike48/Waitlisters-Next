@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { withJoinCodeRetry, maxJoinCodeAttempts } from "@/lib/db/util/util";
+import {
+  withJoinCodeRetry,
+  maxJoinCodeAttempts,
+} from "@/lib/db/util/join-code";
 
 // No mocks: the retry helper only needs a function that fails or succeeds
 function uniqueViolation(constraint_name: string) {

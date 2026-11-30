@@ -11,7 +11,7 @@ import {
   getClassByJoinCode,
   getInstructorRoleInClass,
 } from "@/lib/db/query/classes";
-import { joinCodeInput } from "@/lib/join-code";
+import { joinCodeInput } from "@/lib/db/util/join-code";
 import { genericErrorMessage } from "./constants";
 
 // TODO: rate-limit join attempts (brute-force protection). A 6-character code can be guessed by a script.
