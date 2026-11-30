@@ -37,6 +37,43 @@ export async function getClassesByInstructorId(
     .orderBy(classesTable.name);
 }
 
+export type InstructorClassDetails = Pick<
+  Class,
+  "id" | "name" | "description" | "joinCode"
+> & {
+  instructorRole: InstructorRole;
+};
+
+/**
+ * A query to get one class as seen by one of its instructors
+ * @param instructorId - instructor (better-auth user) ID to look up
+ * @param classId - class to look up
+ * @returns the class with its join code and the instructor's role, or undefined if the instructor isn't attached to
+ * the class. Callers must only show joinCode to roles allowed to see it
+ */
+export async function getClassForInstructor(
+  instructorId: string,
+  classId: number,
+): Promise<InstructorClassDetails | undefined> {
+  const [row] = await db
+    .select({
+      id: classesTable.id,
+      name: classesTable.name,
+      description: classesTable.description,
+      joinCode: classesTable.joinCode,
+      instructorRole: instructorsToClasses.instructorRole,
+    })
+    .from(instructorsToClasses)
+    .innerJoin(classesTable, eq(instructorsToClasses.classId, classesTable.id))
+    .where(
+      and(
+        eq(instructorsToClasses.instructorId, instructorId),
+        eq(instructorsToClasses.classId, classId),
+      ),
+    );
+  return row;
+}
+
 /**
  * A query to get every class a student is enrolled in
  * @param studentId - student (better-auth user) ID to look up
