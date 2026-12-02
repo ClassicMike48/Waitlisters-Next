@@ -1,8 +1,7 @@
 //TODO Class page for Instructor(s). Show stats, current waitlist, controls for managing waitlist, etc. Add forms for modifying class info.
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/lib/auth/auth";
-import { parseClassId, paths } from "@/lib/paths";
+import { notFound } from "next/navigation";
+import { requireUserId } from "@/lib/auth/session";
+import { parseClassId } from "@/lib/paths";
 import { getClassForInstructor } from "@/lib/db/query/classes";
 import CopyButton from "@/components/CopyButton";
 import RegenerateJoinCodeForm from "@/components/Instructor/RegenerateJoinCodeForm";
@@ -13,14 +12,13 @@ interface InstructorClassPageProps {
 export default async function instructorClassPage({
   params,
 }: InstructorClassPageProps) {
-  const session = await auth.api.getSession({ headers: await headers() });
   // src/proxy.ts already guards this route and checks [userid]; this keeps the page safe on its own
-  if (!session) redirect(paths.login());
+  const userId = await requireUserId();
 
   const classId = parseClassId((await params).classid);
   if (classId === undefined) notFound();
   // Only instructors attached to the class may view it
-  const instructorClass = await getClassForInstructor(session.user.id, classId);
+  const instructorClass = await getClassForInstructor(userId, classId);
   if (!instructorClass) notFound();
 
   // TODO: let a class opt in to showing the join code to co-instructors and TAs

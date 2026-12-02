@@ -1,6 +1,5 @@
 "use server";
-import { auth } from "@/lib/auth/auth";
-import { headers } from "next/headers";
+import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
@@ -24,10 +23,8 @@ export async function createClass(
   prevState: ClassFormState,
   formData: FormData,
 ): Promise<ClassFormState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect(paths.login());
   // The class owner is always the signed-in user, never anything in the form
-  const userId = session.user.id;
+  const userId = await requireUserId();
 
   const name = (formData.get("name") as string) ?? "";
   const description = (formData.get("description") as string) ?? "";
@@ -98,9 +95,7 @@ export async function regenerateClassJoinCode(
   prevState: RegenerateJoinCodeState,
   formData: FormData,
 ): Promise<RegenerateJoinCodeState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect(paths.login());
-  const userId = session.user.id;
+  const userId = await requireUserId();
 
   const regenerateForm = z.object({
     classId: z.coerce.number().int().positive(),
