@@ -8,6 +8,7 @@ import { createInstructor } from "@/lib/db/query/instructors";
 import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
 import { genericErrorMessage } from "./constants";
+import { firstErrors } from "./form-errors";
 
 export async function registerInstructor(
   prevState: InstructorFormState,
@@ -36,17 +37,7 @@ export async function registerInstructor(
   const values = { username, bio };
 
   const result = instructorForm.safeParse(values);
-  if (!result.success) {
-    const errors = z.flattenError(result.error);
-    return {
-      message: errors.formErrors.at(0),
-      error: {
-        username: errors.fieldErrors.username?.at(0),
-        bio: errors.fieldErrors.bio?.at(0),
-      },
-      values,
-    };
-  }
+  if (!result.success) return { ...firstErrors(result.error), values };
 
   try {
     await createInstructor({

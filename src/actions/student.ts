@@ -8,6 +8,7 @@ import { createStudent } from "@/lib/db/query/students";
 import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
 import { genericErrorMessage } from "./constants";
+import { firstErrors } from "./form-errors";
 
 export async function registerStudent(
   prevState: StudentFormState,
@@ -36,17 +37,7 @@ export async function registerStudent(
   const values = { username, bio };
 
   const result = studentForm.safeParse(values);
-  if (!result.success) {
-    const errors = z.flattenError(result.error);
-    return {
-      message: errors.formErrors.at(0),
-      error: {
-        username: errors.fieldErrors.username?.at(0),
-        bio: errors.fieldErrors.bio?.at(0),
-      },
-      values,
-    };
-  }
+  if (!result.success) return { ...firstErrors(result.error), values };
 
   try {
     await createStudent({

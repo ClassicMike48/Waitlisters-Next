@@ -18,6 +18,7 @@ import {
 } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
 import { genericErrorMessage } from "./constants";
+import { firstErrors } from "./form-errors";
 
 export async function createClass(
   prevState: ClassFormState,
@@ -58,17 +59,7 @@ export async function createClass(
   });
 
   const result = classForm.safeParse(values);
-  if (!result.success) {
-    const errors = z.flattenError(result.error);
-    return {
-      message: errors.formErrors.at(0),
-      error: {
-        name: errors.fieldErrors.name?.at(0),
-        description: errors.fieldErrors.description?.at(0),
-      },
-      values,
-    };
-  }
+  if (!result.success) return { ...firstErrors(result.error), values };
 
   let classId: number;
   try {
