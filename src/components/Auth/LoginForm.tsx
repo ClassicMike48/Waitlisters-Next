@@ -17,7 +17,7 @@ export interface LoginFormState {
     email?: string;
   };
 }
-export const defaultFormState: LoginFormState = {
+const defaultFormState: LoginFormState = {
   error: {
     email: "",
     password: "",
