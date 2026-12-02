@@ -3,13 +3,15 @@ import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
-import { LoginFormState as EmailLoginFormState } from "@/components/Auth/LoginForm";
 import {
   passwordRegexStrict,
   passwordRuleDescription,
 } from "@/lib/auth/constants";
 import * as z from "zod";
-import { RegisterFormState } from "@/components/Auth/RegisterForm";
+import type {
+  LoginFormState as EmailLoginFormState,
+  RegisterFormState,
+} from "./form-state";
 import { paths } from "@/lib/paths";
 import { genericErrorMessage } from "./constants";
 import { firstErrors } from "./form-errors";

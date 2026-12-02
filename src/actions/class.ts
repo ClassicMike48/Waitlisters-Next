@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
-import { ClassFormState } from "@/components/Instructor/CreateClassForm";
-import { RegenerateJoinCodeState } from "@/components/Instructor/RegenerateJoinCodeForm";
+import type { ClassFormState, RegenerateJoinCodeState } from "./form-state";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
 import {
   createClassForInstructor,

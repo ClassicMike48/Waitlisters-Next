@@ -11,19 +11,6 @@ import {
 } from "@headlessui/react";
 import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 
-export interface StudentFormState {
-  message?: string;
-  error: {
-    username?: string;
-    bio?: string;
-  };
-  // Values echoed back so the form can repopulate after a failed submit
-  values?: {
-    username?: string;
-    bio?: string;
-  };
-}
-
 interface StudentRegisterFormProps {
   defaultUsername?: string;
 }
