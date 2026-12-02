@@ -1,6 +1,5 @@
 "use server";
-import { auth } from "@/lib/auth/auth";
-import { headers } from "next/headers";
+import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
@@ -19,10 +18,8 @@ export async function joinClass(
   prevState: JoinClassFormState,
   formData: FormData,
 ): Promise<JoinClassFormState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect(paths.login());
   // The enrolled student is always the signed-in user, never anything in the form
-  const userId = session.user.id;
+  const userId = await requireUserId();
 
   const joinCode = (formData.get("joinCode") as string) ?? "";
   const values = { joinCode };

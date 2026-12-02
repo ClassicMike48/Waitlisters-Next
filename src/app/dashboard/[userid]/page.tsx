@@ -1,11 +1,8 @@
 //TODO Dash board page showing a list of classes for instructor / students as applicable
 import UserAvatar from "@/components/Auth/UserAvatar";
 import { logOutUser } from "@/actions/auth";
-import { auth } from "@/lib/auth/auth";
+import { requireSession } from "@/lib/auth/session";
 import { pick } from "@/lib/db/util/util";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { paths } from "@/lib/paths";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
 import { getStudentByUserId } from "@/lib/db/query/students";
 import {
@@ -18,11 +15,8 @@ import StudentCard from "@/components/Student/StudentCard";
 import StudentRegisterForm from "@/components/Student/StudentRegisterForm";
 
 export default async function dashboard() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
   // src/proxy.ts already guards this route; this keeps the page safe on its own
-  if (!session) redirect(paths.login());
+  const session = await requireSession();
 
   // A user can be an instructor, a student, or both
   const [instructor, student] = await Promise.all([

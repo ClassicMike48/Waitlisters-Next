@@ -1,6 +1,5 @@
 "use server";
-import { auth } from "@/lib/auth/auth";
-import { headers } from "next/headers";
+import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
@@ -14,10 +13,8 @@ export async function registerStudent(
   prevState: StudentFormState,
   formData: FormData,
 ): Promise<StudentFormState> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect(paths.login());
   // The student is always keyed to the signed-in user, never to anything in the form
-  const userId = session.user.id;
+  const userId = await requireUserId();
 
   const studentForm = z.object({
     username: z
