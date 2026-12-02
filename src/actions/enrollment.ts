@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/query/classes";
 import { joinCodeInput } from "@/lib/db/util/join-code";
 import { genericErrorMessage } from "./constants";
+import { firstErrors } from "./form-errors";
 
 // TODO: rate-limit join attempts (brute-force protection). A 6-character code can be guessed by a script.
 export async function joinClass(
@@ -26,14 +27,7 @@ export async function joinClass(
 
   const joinForm = z.object({ joinCode: joinCodeInput });
   const result = joinForm.safeParse(values);
-  if (!result.success) {
-    const errors = z.flattenError(result.error);
-    return {
-      message: errors.formErrors.at(0),
-      error: { joinCode: errors.fieldErrors.joinCode?.at(0) },
-      values,
-    };
-  }
+  if (!result.success) return { ...firstErrors(result.error), values };
 
   const student = await getStudentByUserId(userId);
   if (!student) {
