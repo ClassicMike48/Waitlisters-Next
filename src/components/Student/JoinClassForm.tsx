@@ -14,18 +14,6 @@ import {
 } from "@headlessui/react";
 import { joinCodeLength } from "@/lib/db/schema/constants";
 
-export interface JoinClassFormState {
-  message?: string;
-  // Field errors
-  error: {
-    joinCode?: string;
-  };
-  // Values echoed back so the form can repopulate after a failed submit
-  values?: {
-    joinCode?: string;
-  };
-}
-
 export default function JoinClassForm() {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, formAction, isPending] = useActionState(joinClass, {

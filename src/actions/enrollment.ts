@@ -3,7 +3,7 @@ import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
-import { JoinClassFormState } from "@/components/Student/JoinClassForm";
+import type { JoinClassFormState } from "./form-state";
 import { getStudentByUserId } from "@/lib/db/query/students";
 import {
   enrollStudent,

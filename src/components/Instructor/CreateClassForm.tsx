@@ -18,20 +18,6 @@ import {
   classNameMaxLength,
 } from "@/lib/db/schema/constants";
 
-export interface ClassFormState {
-  message?: string;
-  // Field errors 
-  error: {
-    name?: string;
-    description?: string;
-  };
-  // Values echoed back so the form can repopulate after a failed submit
-  values?: {
-    name?: string;
-    description?: string;
-  };
-}
-
 function CreateClassForm() {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, formAction, isPending] = useActionState(createClass, {

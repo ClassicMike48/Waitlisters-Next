@@ -3,7 +3,7 @@ import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { paths } from "@/lib/paths";
-import { StudentFormState } from "@/components/Student/StudentRegisterForm";
+import type { StudentFormState } from "./form-state";
 import { createStudent } from "@/lib/db/query/students";
 import { bioMaxLength, usernameMaxLength } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";

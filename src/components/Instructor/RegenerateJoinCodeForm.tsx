@@ -9,11 +9,7 @@ import {
   DialogBackdrop,
   Description,
 } from "@headlessui/react";
-
-export interface RegenerateJoinCodeState {
-  message?: string;
-  success?: boolean;
-}
+import type { RegenerateJoinCodeState } from "@/actions/form-state";
 
 interface RegenerateJoinCodeFormProps {
   classId: number;
