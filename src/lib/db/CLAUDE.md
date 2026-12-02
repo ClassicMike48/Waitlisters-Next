@@ -5,4 +5,3 @@
 - `schema/auth/auth-schema.ts` holds better-auth's own tables (`user`, `session`, `account`, `verification`) — generated/owned by better-auth, not app domain logic.
 - `schema/users.ts` holds the app's domain tables (`instructors`, `students`, `classes`, and the `instructors_classes`/`students_classes` join tables) and references `user` from the auth schema for foreign keys.
 - The Drizzle client is created with `casing: "snake_case"`, so camelCase TS column names map automatically to snake_case DB columns — don't hand-roll the snake_case names yourself in schema or migrations.
-- `src/lib/db/query/users.ts` is a deprecated pre-better-auth user CRUD module, commented out in place (see its header comment) pending a rewrite against the new schema.
