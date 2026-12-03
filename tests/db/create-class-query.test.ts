@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { createClassForInstructor } from "@/lib/db/query/classes";
+import { maxJoinCodeAttempts } from "@/lib/db/util/join-code";
 
 // Factory mock: the real db client is never loaded, so no DB is needed
 vi.mock("@/lib/db", () => ({ db: { transaction: vi.fn() } }));
@@ -39,7 +40,7 @@ describe("createClassForInstructor", () => {
     await expect(createClassForInstructor(USER_ID, NEW_CLASS)).rejects.toBe(
       err,
     );
-    expect(transaction).toHaveBeenCalledTimes(5);
+    expect(transaction).toHaveBeenCalledTimes(maxJoinCodeAttempts);
   });
 
   it("rethrows a taken class name without retrying", async () => {
