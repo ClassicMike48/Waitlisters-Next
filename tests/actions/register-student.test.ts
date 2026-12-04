@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { uniqueViolation } from "../db/helpers";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { registerStudent } from "@/actions/student";
@@ -27,12 +28,6 @@ function register(fields: Record<string, string>) {
   const formData = new FormData();
   for (const [key, value] of Object.entries(fields)) formData.set(key, value);
   return registerStudent({ error: {} }, formData);
-}
-
-function uniqueViolation(constraint_name: string) {
-  return new Error("Failed query", {
-    cause: { code: "23505", constraint_name },
-  });
 }
 
 beforeEach(() => {
@@ -115,5 +110,4 @@ describe("registerStudent", () => {
     expect(result.message).toBe("You are already registered as a student");
     expect(redirect).not.toHaveBeenCalled();
   });
-
 });

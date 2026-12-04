@@ -1,16 +1,11 @@
 import { describe, it, expect } from "vitest";
+import { uniqueViolation } from "./helpers";
 import {
   withJoinCodeRetry,
   maxJoinCodeAttempts,
 } from "@/lib/db/util/join-code";
 
 // No mocks: the retry helper only needs a function that fails or succeeds
-function uniqueViolation(constraint_name: string) {
-  return new Error("Failed query", {
-    cause: { code: "23505", constraint_name },
-  });
-}
-
 // Fails with the given errors in order, then resolves to "ok"
 function failingWith(...errors: Error[]) {
   let calls = 0;

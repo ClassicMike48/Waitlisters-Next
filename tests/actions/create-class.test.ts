@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { uniqueViolation } from "../db/helpers";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { createClass } from "@/actions/class";
@@ -39,12 +40,6 @@ function submit(fields: Record<string, string>) {
   const formData = new FormData();
   for (const [key, value] of Object.entries(fields)) formData.set(key, value);
   return createClass({ error: {} }, formData);
-}
-
-function uniqueViolation(constraint_name: string) {
-  return new Error("Failed query", {
-    cause: { code: "23505", constraint_name },
-  });
 }
 
 beforeEach(() => {
@@ -89,7 +84,10 @@ describe("createClass", () => {
     ],
     [
       "description is too long",
-      { name: "CS 101", description: "a".repeat(classDescriptionMaxLength + 1) },
+      {
+        name: "CS 101",
+        description: "a".repeat(classDescriptionMaxLength + 1),
+      },
       "description",
     ],
   ] as const)("rejects when %s", async (_, fields, field) => {
