@@ -87,8 +87,8 @@ describe("regenerateClassJoinCode", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it.each(["", "abc", "-5", "1.5"])(
-    "refuses a malformed class id %j",
+  it.each(["", "abc", "-5", "1.5", "0", "2147483648", "3000000000"])(
+    "refuses a malformed or out-of-range class id %j",
     async (classId) => {
       const result = await submit(classId);
 
@@ -97,6 +97,20 @@ describe("regenerateClassJoinCode", () => {
       expect(regenerate).not.toHaveBeenCalled();
     },
   );
+
+  it("accepts the largest class id Postgres can store", async () => {
+    const result = await submit("2147483647");
+
+    expect(getRole).toHaveBeenCalledWith(USER_ID, 2_147_483_647);
+    expect(result).toEqual({ success: true });
+  });
+
+  it("refuses a request with no class id", async () => {
+    const result = await regenerateClassJoinCode({}, new FormData());
+
+    expect(result).toEqual({ message: genericErrorMessage });
+    expect(getRole).not.toHaveBeenCalled();
+  });
 
   it("reports a generic error for unexpected failures", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});

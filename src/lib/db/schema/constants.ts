@@ -7,3 +7,5 @@ export const joinCodeLength = 6;
 // Uppercase only, without look-alikes (O/0, I/L/1), since students often copy codes off a projector or whiteboard.
 // Student input is uppercased before lookup (see src/lib/db/util/join-code.ts), so L is excluded to avoid confusion with a typed l.
 export const joinCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+// Largest value a Postgres `integer` column (e.g. classes.id) can hold
+export const pgIntegerMax = 2_147_483_647;

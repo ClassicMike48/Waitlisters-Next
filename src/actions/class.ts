@@ -3,7 +3,7 @@ import { requireUserId } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
-import { paths } from "@/lib/paths";
+import { parseClassId, paths } from "@/lib/paths";
 import type { ClassFormState, RegenerateJoinCodeState } from "./form-state";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
 import {
@@ -87,12 +87,11 @@ export async function regenerateClassJoinCode(
 ): Promise<RegenerateJoinCodeState> {
   const userId = await requireUserId();
 
-  const regenerateForm = z.object({
-    classId: z.coerce.number().int().positive(),
-  });
-  const result = regenerateForm.safeParse({ classId: formData.get("classId") });
-  if (!result.success) return { message: genericErrorMessage };
-  const { classId } = result.data;
+  // Same rules as the [classid] route segment, so out-of-range ids never reach the DB
+  const rawClassId = formData.get("classId");
+  const classId =
+    typeof rawClassId === "string" ? parseClassId(rawClassId) : undefined;
+  if (classId === undefined) return { message: genericErrorMessage };
 
   // Only the main instructor can see the code, so only they may replace it
   const role = await getInstructorRoleInClass(userId, classId);

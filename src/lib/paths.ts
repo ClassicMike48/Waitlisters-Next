@@ -1,3 +1,5 @@
+import { pgIntegerMax } from "@/lib/db/schema/constants";
+
 // Path helper utilities for common path navigation actions
 export const paths = {
   home() {
@@ -23,9 +25,11 @@ export const paths = {
 /**
  * Parses a [classid] route segment
  * @returns the class ID, or undefined if the segment isn't a positive integer
+ * that fits in a Postgres `integer` column
  */
 export function parseClassId(segment: string): number | undefined {
   if (!/^[1-9]\d*$/.test(segment)) return undefined;
   const classId = Number(segment);
-  return Number.isSafeInteger(classId) ? classId : undefined;
+  // Larger values make Postgres throw an out-of-range error instead of finding no row
+  return classId <= pgIntegerMax ? classId : undefined;
 }
