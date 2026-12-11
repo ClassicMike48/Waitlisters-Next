@@ -44,7 +44,6 @@ function CreateClassForm() {
                   id="class-name-input"
                   type="text"
                   name="name"
-                  className="text-gray-300/30"
                   maxLength={classNameMaxLength}
                   defaultValue={formState.values?.name}
                   invalid={!!formState.error.name}
@@ -60,7 +59,6 @@ function CreateClassForm() {
                   id="class-description-input"
                   name="description"
                   placeholder="What is this class about?"
-                  className="text-gray-300/30"
                   maxLength={classDescriptionMaxLength}
                   defaultValue={formState.values?.description}
                   invalid={!!formState.error.description}
