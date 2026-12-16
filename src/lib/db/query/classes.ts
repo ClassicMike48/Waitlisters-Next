@@ -3,6 +3,7 @@ import { db } from "..";
 import {
   classesTable,
   classStaffTable,
+  instructorTable,
   studentsToClasses,
   staffRole,
   Class,
@@ -16,7 +17,10 @@ export type InstructorRole = "main" | StaffRole;
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
   instructorRole: InstructorRole;
 };
-export type StudentClass = Pick<Class, "id" | "name" | "description">;
+// Class names are only unique per instructor, so students see the main instructor's username to tell classes apart
+export type StudentClass = Pick<Class, "id" | "name" | "description"> & {
+  mainInstructorUsername: string;
+};
 
 /**
  * The pieces of a query that work out an instructor's role in each class: left join `join` onto classesTable,
@@ -99,7 +103,8 @@ export async function getClassForInstructor(
 /**
  * A query to get every class a student is enrolled in
  * @param studentId - student (better-auth user) ID to look up
- * @returns the student's classes ordered by name, or an empty array if they have none
+ * @returns the student's classes with their main instructor's username, ordered by name, or an empty array if they
+ * have none
  */
 export async function getClassesByStudentId(
   studentId: string,
@@ -109,9 +114,14 @@ export async function getClassesByStudentId(
       id: classesTable.id,
       name: classesTable.name,
       description: classesTable.description,
+      mainInstructorUsername: instructorTable.username,
     })
     .from(studentsToClasses)
     .innerJoin(classesTable, eq(studentsToClasses.classId, classesTable.id))
+    .innerJoin(
+      instructorTable,
+      eq(classesTable.mainInstructorId, instructorTable.userId),
+    )
     .where(eq(studentsToClasses.studentId, studentId))
     .orderBy(classesTable.name);
 }
@@ -232,7 +242,7 @@ export async function enrollStudent(
  * A query to get one class a student is enrolled in
  * @param studentId - student (better-auth user) ID to look up
  * @param classId - class to look up
- * @returns the class, or undefined if the student isn't enrolled in it
+ * @returns the class with its main instructor's username, or undefined if the student isn't enrolled in it
  */
 export async function getClassForStudent(
   studentId: string,
@@ -243,9 +253,14 @@ export async function getClassForStudent(
       id: classesTable.id,
       name: classesTable.name,
       description: classesTable.description,
+      mainInstructorUsername: instructorTable.username,
     })
     .from(studentsToClasses)
     .innerJoin(classesTable, eq(studentsToClasses.classId, classesTable.id))
+    .innerJoin(
+      instructorTable,
+      eq(classesTable.mainInstructorId, instructorTable.userId),
+    )
     .where(
       and(
         eq(studentsToClasses.studentId, studentId),

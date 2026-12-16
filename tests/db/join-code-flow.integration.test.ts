@@ -249,6 +249,7 @@ describe("class access checks", () => {
       id: created.id,
       name: created.name,
       description: created.description,
+      mainInstructorUsername: ids.instructor,
     });
     expect(
       await getClassForStudent(ids.otherStudent, created.id),
