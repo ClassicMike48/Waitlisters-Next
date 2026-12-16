@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { db } from "..";
 import {
   classesTable,
@@ -23,7 +23,7 @@ export type StudentClass = Pick<Class, "id" | "name" | "description"> & {
 };
 
 /**
- * The pieces of a query that work out an instructor's role in each class: left join `join` onto classesTable,
+ * The pieces of a query that work out an instructor's role in one class: left join `join` onto classesTable,
  * filter with `attached`, and select `role`
  * @param instructorId - instructor (better-auth user) ID to look up
  */
@@ -46,25 +46,47 @@ function instructorRoleIn(instructorId: string) {
 }
 
 /**
- * A query to get every class an instructor is attached to, along with their role in it
+ * A query to get every class an instructor is attached to, along with their role in it. Written as a union of the
+ * classes they own and the classes they staff, rather than with instructorRoleIn, so each half can use an index
+ * (classes' (main_instructor_id, lower(name)) index and class_staff's (instructor_id, class_id) primary key) instead
+ * of scanning every class
  * @param instructorId - instructor (better-auth user) ID to look up
- * @returns the instructor's classes ordered by name, or an empty array if they have none
+ * @returns the instructor's classes ordered by name, then ID, or an empty array if they have none
  */
 export async function getClassesByInstructorId(
   instructorId: string,
 ): Promise<InstructorClass[]> {
-  const { join, attached, role } = instructorRoleIn(instructorId);
-  return await db
+  const owned = db
     .select({
       id: classesTable.id,
       name: classesTable.name,
       description: classesTable.description,
-      instructorRole: role,
+      instructorRole: sql<InstructorRole>`'main'`,
     })
     .from(classesTable)
-    .leftJoin(classStaffTable, join)
-    .where(attached)
-    .orderBy(classesTable.name);
+    .where(eq(classesTable.mainInstructorId, instructorId));
+  // The staff role is cast to text, since 'main' isn't one of the enum's values. A class the instructor owns is
+  // excluded even if they also have a class_staff row for it, so it isn't listed twice and "main" wins, as in
+  // instructorRoleIn
+  const staffed = db
+    .select({
+      id: classesTable.id,
+      name: classesTable.name,
+      description: classesTable.description,
+      instructorRole: sql<InstructorRole>`${classStaffTable.role}::text`,
+    })
+    .from(classStaffTable)
+    .innerJoin(classesTable, eq(classStaffTable.classId, classesTable.id))
+    .where(
+      and(
+        eq(classStaffTable.instructorId, instructorId),
+        ne(classesTable.mainInstructorId, instructorId),
+      ),
+    );
+  // Ordering by ID too keeps same-named classes (owned by different instructors) in a stable order
+  return await owned
+    .unionAll(staffed)
+    .orderBy(classesTable.name, classesTable.id);
 }
 
 export type InstructorClassDetails = Pick<
@@ -103,8 +125,8 @@ export async function getClassForInstructor(
 /**
  * A query to get every class a student is enrolled in
  * @param studentId - student (better-auth user) ID to look up
- * @returns the student's classes with their main instructor's username, ordered by name, or an empty array if they
- * have none
+ * @returns the student's classes with their main instructor's username, ordered by name, then username so
+ * same-named classes stay in a stable order, or an empty array if they have none
  */
 export async function getClassesByStudentId(
   studentId: string,
@@ -123,7 +145,7 @@ export async function getClassesByStudentId(
       eq(classesTable.mainInstructorId, instructorTable.userId),
     )
     .where(eq(studentsToClasses.studentId, studentId))
-    .orderBy(classesTable.name);
+    .orderBy(classesTable.name, instructorTable.username);
 }
 
 /**
