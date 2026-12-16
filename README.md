@@ -1,4 +1,8 @@
-# UW Waitlisters - Next.JS Refactor
+# WIP
+
+This project is currently in progress and is not in its final form. The UI in particular is still in an early state: functional but currently lacks some content and styling. I am choosing to showcase this project as this is one of my most recent and active projects that can showcase my most recent skills.  
+
+# Waitlisters - Next.JS Refactor
 
 ## What is UW Waitlisters?
 
