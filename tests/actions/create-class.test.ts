@@ -4,12 +4,16 @@ import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { createClass } from "@/actions/class";
 import { getInstructorByUserId } from "@/lib/db/query/instructors";
-import { createClassForInstructor } from "@/lib/db/query/classes";
+import {
+  createClassForInstructor,
+  getMainInstructorClassByName,
+} from "@/lib/db/query/classes";
 import { genericErrorMessage } from "@/actions/constants";
 import { paths } from "@/lib/paths";
 import {
   classDescriptionMaxLength,
   classNameMaxLength,
+  classNameUniqueConstraint,
 } from "@/lib/db/schema/constants";
 
 // Factory mocks: the real auth module and db client are never loaded, so no DB is needed
@@ -21,6 +25,7 @@ vi.mock("@/lib/db/query/instructors", () => ({
 }));
 vi.mock("@/lib/db/query/classes", () => ({
   createClassForInstructor: vi.fn(),
+  getMainInstructorClassByName: vi.fn(),
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 // Like the real redirect(), throw so execution stops at the redirect
@@ -33,6 +38,7 @@ vi.mock("next/navigation", () => ({
 const getSession = vi.mocked(auth.api.getSession);
 const getInstructor = vi.mocked(getInstructorByUserId);
 const insert = vi.mocked(createClassForInstructor);
+const findByName = vi.mocked(getMainInstructorClassByName);
 const USER_ID = "user-123";
 const CLASS_ID = 100;
 
@@ -112,12 +118,16 @@ describe("createClass", () => {
     );
   });
 
-  it("reports a taken class name", async () => {
-    insert.mockRejectedValue(uniqueViolation("classes_name_unique"));
+  it("reports a name the instructor already uses, as it was saved", async () => {
+    insert.mockRejectedValue(uniqueViolation(classNameUniqueConstraint));
+    findByName.mockResolvedValue({ id: CLASS_ID, name: "Math 101" });
 
-    const result = await submit({ name: "CS 101", description: "" });
+    const result = await submit({ name: " math 101 ", description: "" });
 
-    expect(result.error.name).toBeTruthy();
+    expect(findByName).toHaveBeenCalledWith(USER_ID, "math 101");
+    expect(result.error.name).toBe(
+      'You already have a class named "Math 101". Add a term or section to tell them apart.',
+    );
     expect(redirect).not.toHaveBeenCalled();
   });
 

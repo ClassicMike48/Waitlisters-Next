@@ -9,11 +9,13 @@ import { getInstructorByUserId } from "@/lib/db/query/instructors";
 import {
   createClassForInstructor,
   getInstructorRoleInClass,
+  getMainInstructorClassByName,
   regenerateJoinCode,
 } from "@/lib/db/query/classes";
 import {
   classDescriptionMaxLength,
   classNameMaxLength,
+  classNameUniqueConstraint,
 } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
 import { canManageJoinCode } from "@/lib/permissions";
@@ -69,9 +71,20 @@ export async function createClass(
     });
     classId = created.id;
   } catch (err) {
-    if (getUniqueViolation(err)?.constraint === "classes_name_unique") {
+    if (getUniqueViolation(err)?.constraint === classNameUniqueConstraint) {
+      // Names match case-insensitively, so show the existing class's name as saved rather than as typed
+      const existing = await getMainInstructorClassByName(
+        userId,
+        result.data.name,
+      ).catch((lookupErr: unknown) => {
+        console.error("createClass name lookup failed:", lookupErr);
+        return undefined;
+      });
+      const savedName = existing?.name ?? result.data.name;
       return {
-        error: { name: "A class with that name already exists" },
+        error: {
+          name: `You already have a class named "${savedName}". Add a term or section to tell them apart.`,
+        },
         values,
       };
     }

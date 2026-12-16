@@ -27,14 +27,15 @@ Review of `git diff main...role` (33 commits, 71 files). No blocking issues foun
 - [ ] **Migrations add required columns with no database default.**
   - `drizzle/migrations/0001_curvy_hellfire_club.sql` (`username text NOT NULL`) and `0005_amazing_gambit.sql` (`join_code varchar(6) NOT NULL`). `$defaultFn(generateJoinCode)` runs only in JS.
   - Failure: `db:migrate` fails on any database that already has rows in `instructors`, `students` or `classes`. Main has no app path that creates these rows, so only hand-seeded local databases are affected.
-  - Fix: note in the PR description that local databases need `db:new`. Optionally merge migrations 0001–0005 into one regenerated migration before they reach main.
+  - Migration 0006 adds `classes.main_instructor_id NOT NULL` with no backfill, so it fails the same way on a database that has classes.
+  - Fix: note in the PR description that local databases need `db:new`. Optionally merge migrations 0001–0006 into one regenerated migration before they reach main.
+  - Reset any local database that had the deleted commit 57015f4's migration 0006 (`0006_cynical_stranger`) applied: drizzle-kit records it as applied and would skip the new 0006.
 - [ ] **Join codes can be brute-forced.**
   - `src/actions/enrollment.ts:17` has a TODO for rate limiting. There are 31^6 ≈ 887M codes, and a guess that matches any class succeeds.
   - better-auth's rate limiter only covers its own endpoints, so this needs a per-user attempt counter.
   - Not required for this PR. File an issue so it isn't lost.
-- [ ] **Class names are unique across the whole system.**
-  - `classes_name_unique` comes from main's 0000 migration. `src/actions/class.ts:71-75` now shows the conflict to users, so instructor B learns someone else has a class with that name.
-  - Decide: keep it, allow duplicates (the join code is the real identifier), or scope uniqueness to the main instructor. Changing it later needs a migration.
+- [ ] **The future "add co-instructor/TA" action must reject the class's main instructor.**
+  - The main instructor is `classes.mainInstructorId`. A `class_staff` row for the same instructor and class would give them two roles, and the database doesn't prevent it.
 
 ## Nits
 
