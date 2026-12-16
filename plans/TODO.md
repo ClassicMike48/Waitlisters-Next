@@ -20,7 +20,7 @@ Review of `git diff main...role` (33 commits, 71 files). No blocking issues foun
 
 ## Should fix or decide
 
-- [ ] **The "only main can see or regenerate the join code" rule is written twice.**
+- [x] **The "only main can see or regenerate the join code" rule is written twice.** Fixed with `canManageJoinCode` in `src/lib/permissions.ts`.
   - `src/app/dashboard/[userid]/[classid]/instructor/page.tsx:25` (`=== "main"`) and `src/actions/class.ts:99` (`!== "main"`).
   - The planned change to let co-instructors and TAs see the code would need both places updated. If only one changes, the UI and the action disagree.
   - Fix: add one shared predicate next to `InstructorRole`, e.g. `canManageJoinCode(role)`, and test it.
