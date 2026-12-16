@@ -33,7 +33,8 @@ export default function StudentCard({ student, classes }: StudentCardProps) {
                     )}
                   >
                     {c.name}
-                  </Link>
+                  </Link>{" "}
+                  <span>({c.mainInstructorUsername})</span>
                 </li>
               ))}
             </ul>
