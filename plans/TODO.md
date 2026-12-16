@@ -29,7 +29,7 @@ Review of `git diff main...role` (33 commits, 71 files). No blocking issues foun
   - Failure: `db:migrate` fails on any database that already has rows in `instructors`, `students` or `classes`. Main has no app path that creates these rows, so only hand-seeded local databases are affected.
   - Migration 0006 adds `classes.main_instructor_id NOT NULL` with no backfill, so it fails the same way on a database that has classes.
   - Fix: note in the PR description that local databases need `db:new`. Optionally merge migrations 0001–0006 into one regenerated migration before they reach main.
-  - Reset any local database that had the deleted commit 57015f4's migration 0006 (`0006_cynical_stranger`) applied: drizzle-kit records it as applied and would skip the new 0006.
+  - Reset any local database that had the deleted commit 57015f4's migration 0006 (`0006_cynical_stranger`) applied: the new 0006 still runs, because drizzle decides by migration timestamp and the new one is later, but it fails at `DROP CONSTRAINT "classes_name_unique"` because the old migration already dropped it. Run `db:new`.
 - [ ] **Join codes can be brute-forced.**
   - `src/actions/enrollment.ts:17` has a TODO for rate limiting. There are 31^6 ≈ 887M codes, and a guess that matches any class succeeds.
   - better-auth's rate limiter only covers its own endpoints, so this needs a per-user attempt counter.
