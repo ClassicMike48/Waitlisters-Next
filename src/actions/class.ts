@@ -16,6 +16,7 @@ import {
   classNameMaxLength,
 } from "@/lib/db/schema/constants";
 import { getUniqueViolation } from "@/lib/db/util/util";
+import { canManageJoinCode } from "@/lib/permissions";
 import { genericErrorMessage } from "./constants";
 import { firstErrors } from "./form-errors";
 
@@ -93,9 +94,9 @@ export async function regenerateClassJoinCode(
     typeof rawClassId === "string" ? parseClassId(rawClassId) : undefined;
   if (classId === undefined) return { message: genericErrorMessage };
 
-  // Only the main instructor can see the code, so only they may replace it
+  // Only instructors who can see the code may replace it
   const role = await getInstructorRoleInClass(userId, classId);
-  if (role !== "main") {
+  if (!canManageJoinCode(role)) {
     return {
       message: "Only the main instructor can regenerate the join code",
     };

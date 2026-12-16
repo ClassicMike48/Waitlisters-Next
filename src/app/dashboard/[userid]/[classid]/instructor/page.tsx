@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUserId } from "@/lib/auth/session";
 import { parseClassId } from "@/lib/paths";
 import { getClassForInstructor } from "@/lib/db/query/classes";
+import { canManageJoinCode } from "@/lib/permissions";
 import CopyButton from "@/components/CopyButton";
 import RegenerateJoinCodeForm from "@/components/Instructor/RegenerateJoinCodeForm";
 
@@ -21,8 +22,7 @@ export default async function instructorClassPage({
   const instructorClass = await getClassForInstructor(userId, classId);
   if (!instructorClass) notFound();
 
-  // TODO: let a class opt in to showing the join code to co-instructors and TAs
-  const canSeeJoinCode = instructorClass.instructorRole === "main";
+  const canSeeJoinCode = canManageJoinCode(instructorClass.instructorRole);
 
   return (
     <div>
