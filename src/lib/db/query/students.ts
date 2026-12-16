@@ -23,6 +23,9 @@ export async function getStudentByUserId(
  * @returns The created student. Throws on a unique violation (user is already a student, or username is taken)
  */
 export async function createStudent(newStudent: NewStudent): Promise<Student> {
-  const [student] = await db.insert(studentsTable).values(newStudent).returning();
+  const [student] = await db
+    .insert(studentsTable)
+    .values(newStudent)
+    .returning();
   return student;
 }

@@ -6,7 +6,7 @@
 ## Commands
 
 - Refer to @package.json for project commands.
-- If a test database doesn't exist for testing, run `npm run db:new` to create a new database for testing. 
+- If a test database doesn't exist for testing, run `npm run db:new` to create a new database for testing.
 
 ## Style Guide
 

@@ -8,9 +8,8 @@ UW Waitlisters is a web application that streamlines student-professor question 
 
 UW Waitlisters was my capstone project from my senior year at UW-Madison. Since graduation I have learned so much more about web development and I thought it would be fun to visit one of my largest projects and revamp it with my new skills. Using React in the 2023 version was brand new to me then but now I will be using the Next.js framework to build a Full-stack web app with new and improved features!
 
-
-
 ## Features
+
 - Create an account with UW Waitlisters.
 - Professors can create a course with an invite code for students.
 - Users can view an estimated wait time for their course.
@@ -19,6 +18,7 @@ UW Waitlisters was my capstone project from my senior year at UW-Madison. Since 
 - Professors can post Office Hour meeting details visible to all members of the course.
 - Multiple professors can service the waitlist simultaneously
 - Professors have the ability to change the waitlist for a variety of administrative purposes.
+
 ## Getting Started
 
 First, download the project and run the development server:

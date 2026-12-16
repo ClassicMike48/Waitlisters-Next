@@ -110,12 +110,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -202,12 +198,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -217,9 +209,7 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -283,9 +273,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -420,16 +408,12 @@
         "classes_name_unique": {
           "name": "classes_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "name"
-          ]
+          "columns": ["name"]
         },
         "classes_joinCode_unique": {
           "name": "classes_joinCode_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "join_code"
-          ]
+          "columns": ["join_code"]
         }
       },
       "policies": {},
@@ -479,12 +463,8 @@
           "name": "instructors_user_id_user_id_fk",
           "tableFrom": "instructors",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -494,9 +474,7 @@
         "instructors_username_unique": {
           "name": "instructors_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         }
       },
       "policies": {},
@@ -533,12 +511,8 @@
           "name": "instructors_classes_instructor_id_instructors_user_id_fk",
           "tableFrom": "instructors_classes",
           "tableTo": "instructors",
-          "columnsFrom": [
-            "instructor_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["instructor_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -546,12 +520,8 @@
           "name": "instructors_classes_class_id_classes_id_fk",
           "tableFrom": "instructors_classes",
           "tableTo": "classes",
-          "columnsFrom": [
-            "class_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["class_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -559,10 +529,7 @@
       "compositePrimaryKeys": {
         "instructors_classes_instructor_id_class_id_pk": {
           "name": "instructors_classes_instructor_id_class_id_pk",
-          "columns": [
-            "instructor_id",
-            "class_id"
-          ]
+          "columns": ["instructor_id", "class_id"]
         }
       },
       "uniqueConstraints": {},
@@ -613,12 +580,8 @@
           "name": "students_user_id_user_id_fk",
           "tableFrom": "students",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -628,9 +591,7 @@
         "students_username_unique": {
           "name": "students_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         }
       },
       "policies": {},
@@ -660,12 +621,8 @@
           "name": "students_classes_student_id_students_user_id_fk",
           "tableFrom": "students_classes",
           "tableTo": "students",
-          "columnsFrom": [
-            "student_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -673,12 +630,8 @@
           "name": "students_classes_class_id_classes_id_fk",
           "tableFrom": "students_classes",
           "tableTo": "classes",
-          "columnsFrom": [
-            "class_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["class_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -686,10 +639,7 @@
       "compositePrimaryKeys": {
         "students_classes_student_id_class_id_pk": {
           "name": "students_classes_student_id_class_id_pk",
-          "columns": [
-            "student_id",
-            "class_id"
-          ]
+          "columns": ["student_id", "class_id"]
         }
       },
       "uniqueConstraints": {},
@@ -702,11 +652,7 @@
     "public.instructorRole": {
       "name": "instructorRole",
       "schema": "public",
-      "values": [
-        "main",
-        "co-instructor",
-        "TA"
-      ]
+      "values": ["main", "co-instructor", "TA"]
     }
   },
   "schemas": {},
