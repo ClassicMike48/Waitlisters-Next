@@ -1,20 +1,45 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, or, sql } from "drizzle-orm";
 import { db } from "..";
 import {
   classesTable,
-  instructorsToClasses,
+  classStaffTable,
   studentsToClasses,
-  instructorLevel,
+  staffRole,
   Class,
   NewClass,
 } from "@/lib/db/schema/users";
 import { generateJoinCode, withJoinCodeRetry } from "@/lib/db/util/join-code";
 
-export type InstructorRole = (typeof instructorLevel.enumValues)[number];
+export type StaffRole = (typeof staffRole.enumValues)[number];
+// "main" comes from classes.mainInstructorId, co-instructor and TA from class_staff
+export type InstructorRole = "main" | StaffRole;
 export type InstructorClass = Pick<Class, "id" | "name" | "description"> & {
   instructorRole: InstructorRole;
 };
 export type StudentClass = Pick<Class, "id" | "name" | "description">;
+
+/**
+ * The pieces of a query that work out an instructor's role in each class: left join `join` onto classesTable,
+ * filter with `attached`, and select `role`
+ * @param instructorId - instructor (better-auth user) ID to look up
+ */
+function instructorRoleIn(instructorId: string) {
+  return {
+    // The instructor's class_staff row for the class, if any
+    join: and(
+      eq(classStaffTable.classId, classesTable.id),
+      eq(classStaffTable.instructorId, instructorId),
+    ),
+    // The class's main instructor, or one of its staff
+    attached: or(
+      eq(classesTable.mainInstructorId, instructorId),
+      isNotNull(classStaffTable.instructorId),
+    ),
+    // main if the instructor owns the class, otherwise their staff role. The enum is cast to text, since 'main'
+    // isn't one of its values. Only null when the instructor isn't attached, which `attached` filters out
+    role: sql<InstructorRole>`case when ${classesTable.mainInstructorId} = ${instructorId} then 'main' else ${classStaffTable.role}::text end`,
+  };
+}
 
 /**
  * A query to get every class an instructor is attached to, along with their role in it
@@ -24,16 +49,17 @@ export type StudentClass = Pick<Class, "id" | "name" | "description">;
 export async function getClassesByInstructorId(
   instructorId: string,
 ): Promise<InstructorClass[]> {
+  const { join, attached, role } = instructorRoleIn(instructorId);
   return await db
     .select({
       id: classesTable.id,
       name: classesTable.name,
       description: classesTable.description,
-      instructorRole: instructorsToClasses.instructorRole,
+      instructorRole: role,
     })
-    .from(instructorsToClasses)
-    .innerJoin(classesTable, eq(instructorsToClasses.classId, classesTable.id))
-    .where(eq(instructorsToClasses.instructorId, instructorId))
+    .from(classesTable)
+    .leftJoin(classStaffTable, join)
+    .where(attached)
     .orderBy(classesTable.name);
 }
 
@@ -55,22 +81,18 @@ export async function getClassForInstructor(
   instructorId: string,
   classId: number,
 ): Promise<InstructorClassDetails | undefined> {
+  const { join, attached, role } = instructorRoleIn(instructorId);
   const [row] = await db
     .select({
       id: classesTable.id,
       name: classesTable.name,
       description: classesTable.description,
       joinCode: classesTable.joinCode,
-      instructorRole: instructorsToClasses.instructorRole,
+      instructorRole: role,
     })
-    .from(instructorsToClasses)
-    .innerJoin(classesTable, eq(instructorsToClasses.classId, classesTable.id))
-    .where(
-      and(
-        eq(instructorsToClasses.instructorId, instructorId),
-        eq(instructorsToClasses.classId, classId),
-      ),
-    );
+    .from(classesTable)
+    .leftJoin(classStaffTable, join)
+    .where(and(eq(classesTable.id, classId), attached));
   return row;
 }
 
@@ -95,31 +117,47 @@ export async function getClassesByStudentId(
 }
 
 /**
- * A query to create a class and make the given instructor its main instructor
+ * A query to create a class with the given instructor as its main instructor
  * @param instructorId - instructor (better-auth user) ID that owns the new class
  * @param newClass - class info to insert
- * @returns The created class. Throws on a unique violation (class name is taken), in which case nothing is inserted.
+ * @returns The created class. Throws on a unique violation of classNameUniqueConstraint (the instructor already has
+ * a class with that name), in which case nothing is inserted.
  * A join code collision is retried with a freshly generated code, up to maxJoinCodeAttempts times
  */
 export async function createClassForInstructor(
   instructorId: string,
   newClass: Pick<NewClass, "name" | "description">,
 ): Promise<Class> {
-  // A failed statement aborts the whole transaction, so each retry runs a new one
-  return await withJoinCodeRetry(() =>
-    db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(classesTable)
-        .values(newClass)
-        .returning();
-      await tx.insert(instructorsToClasses).values({
-        instructorId,
-        classId: created.id,
-        instructorRole: "main",
-      });
-      return created;
-    }),
-  );
+  return await withJoinCodeRetry(async () => {
+    const [created] = await db
+      .insert(classesTable)
+      .values({ ...newClass, mainInstructorId: instructorId })
+      .returning();
+    return created;
+  });
+}
+
+/**
+ * A query to find the class an instructor is main instructor of with a given name, compared case-insensitively
+ * like classNameUniqueConstraint
+ * @param instructorId - main instructor (better-auth user) ID to look up
+ * @param name - class name, in any case
+ * @returns the class with its name as saved, or undefined if the instructor has no class with that name
+ */
+export async function getMainInstructorClassByName(
+  instructorId: string,
+  name: string,
+): Promise<Pick<Class, "id" | "name"> | undefined> {
+  const [row] = await db
+    .select({ id: classesTable.id, name: classesTable.name })
+    .from(classesTable)
+    .where(
+      and(
+        eq(classesTable.mainInstructorId, instructorId),
+        eq(sql`lower(${classesTable.name})`, sql`lower(${name})`),
+      ),
+    );
+  return row;
 }
 
 /**
@@ -132,15 +170,12 @@ export async function getInstructorRoleInClass(
   instructorId: string,
   classId: number,
 ): Promise<InstructorRole | undefined> {
+  const { join, attached, role } = instructorRoleIn(instructorId);
   const [row] = await db
-    .select({ instructorRole: instructorsToClasses.instructorRole })
-    .from(instructorsToClasses)
-    .where(
-      and(
-        eq(instructorsToClasses.instructorId, instructorId),
-        eq(instructorsToClasses.classId, classId),
-      ),
-    );
+    .select({ instructorRole: role })
+    .from(classesTable)
+    .leftJoin(classStaffTable, join)
+    .where(and(eq(classesTable.id, classId), attached));
   return row?.instructorRole;
 }
 

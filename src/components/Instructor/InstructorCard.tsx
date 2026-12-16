@@ -4,7 +4,7 @@ import {
   DisclosureButton,
   DisclosurePanel,
 } from "@headlessui/react";
-import { Instructor, instructorLevel } from "@/lib/db/schema/users";
+import { Instructor, staffRole } from "@/lib/db/schema/users";
 import { InstructorClass, InstructorRole } from "@/lib/db/query/classes";
 import { paths } from "@/lib/paths";
 import CreateClassForm from "./CreateClassForm";
@@ -14,6 +14,7 @@ const roleLabels: Record<InstructorRole, string> = {
   "co-instructor": "Co-instructor",
   TA: "Teaching assistant",
 };
+const roles: InstructorRole[] = ["main", ...staffRole.enumValues];
 
 interface InstructorCardProps {
   instructor: Pick<Instructor, "userId" | "username" | "bio">;
@@ -28,7 +29,7 @@ export default function InstructorCard({
       <h3>Instructor</h3>
       <p>{instructor.username}</p>
       <p>{instructor.bio ?? "No bio yet"}</p>
-      {instructorLevel.enumValues.map((role) => {
+      {roles.map((role) => {
         const roleClasses = classes.filter((c) => c.instructorRole === role);
         return (
           <Disclosure key={role} defaultOpen={role === "main"}>
