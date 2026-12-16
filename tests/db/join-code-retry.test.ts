@@ -4,6 +4,7 @@ import {
   withJoinCodeRetry,
   maxJoinCodeAttempts,
 } from "@/lib/db/util/join-code";
+import { classNameUniqueConstraint } from "@/lib/db/schema/constants";
 
 // No mocks: the retry helper only needs a function that fails or succeeds
 // Fails with the given errors in order, then resolves to "ok"
@@ -46,7 +47,7 @@ describe("withJoinCodeRetry", () => {
   });
 
   it.each([
-    ["another unique violation", uniqueViolation("classes_name_unique")],
+    ["another unique violation", uniqueViolation(classNameUniqueConstraint)],
     ["an unexpected error", new Error("connection lost")],
   ])("rethrows %s without retrying", async (_, err) => {
     const { attempt, calls } = failingWith(err);

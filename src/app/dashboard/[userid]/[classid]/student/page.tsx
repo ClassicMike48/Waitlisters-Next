@@ -22,6 +22,7 @@ export default async function studentClassPage({
   return (
     <div>
       <h2>{studentClass.name}</h2>
+      <p>Instructor: {studentClass.mainInstructorUsername}</p>
       {studentClass.description ? <p>{studentClass.description}</p> : null}
     </div>
   );

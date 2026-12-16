@@ -9,3 +9,6 @@ export const joinCodeLength = 6;
 export const joinCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 // Largest value a Postgres `integer` column (e.g. classes.id) can hold
 export const pgIntegerMax = 2_147_483_647;
+// Unique index on (classes.mainInstructorId, lower(classes.name)). Postgres reports its name as the violated constraint
+export const classNameUniqueConstraint =
+  "classes_mainInstructorId_lowerName_unique";

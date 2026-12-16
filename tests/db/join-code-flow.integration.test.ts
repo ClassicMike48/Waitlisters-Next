@@ -8,13 +8,12 @@ import {
   afterAll,
   afterEach,
 } from "vitest";
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user } from "@/lib/auth/auth-schema";
 import {
   classesTable,
   instructorTable,
-  instructorsToClasses,
   studentsTable,
   studentsToClasses,
 } from "@/lib/db/schema/users";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/db/query/classes";
 import { generateJoinCode, maxJoinCodeAttempts } from "@/lib/db/util/join-code";
 import { getUniqueViolation } from "@/lib/db/util/util";
+import { classNameUniqueConstraint } from "@/lib/db/schema/constants";
 
 // Only the code generator is wrapped, so one test can force a collision. It still generates real codes by default
 vi.mock("@/lib/db/util/join-code", async (importOriginal) => {
@@ -61,14 +61,8 @@ function newClass() {
 }
 
 async function sweep() {
-  // Only classes owned by test instructors are deleted. This runs before the user delete, which would cascade away
-  // the instructors_classes rows that identify them
-  const testClassIds = db
-    .select({ id: instructorsToClasses.classId })
-    .from(instructorsToClasses)
-    .where(like(instructorsToClasses.instructorId, `${EMAIL_PREFIX}%`));
-  await db.delete(classesTable).where(inArray(classesTable.id, testClassIds));
-  // Deleting the users cascades to their instructor/student profiles and enrollments
+  // Deleting the users cascades to their instructor/student profiles, the classes the instructors own, and
+  // enrollments
   await db.delete(user).where(like(user.email, `${EMAIL_PREFIX}%@example.com`));
 }
 
@@ -154,17 +148,13 @@ describe("createClassForInstructor", () => {
     const existing = await newClass();
     generate.mockClear();
 
-    const err = await createClassForInstructor(ids.otherInstructor, {
+    const err = await createClassForInstructor(ids.instructor, {
       name: existing.name,
       description: null,
     }).catch((e: unknown) => e);
 
-    expect(getUniqueViolation(err)?.constraint).toBe("classes_name_unique");
+    expect(getUniqueViolation(err)?.constraint).toBe(classNameUniqueConstraint);
     expect(generate).toHaveBeenCalledTimes(1);
-    // The existing class keeps its only instructor
-    expect(
-      await getInstructorRoleInClass(ids.otherInstructor, existing.id),
-    ).toBeUndefined();
   });
 });
 
@@ -259,6 +249,7 @@ describe("class access checks", () => {
       id: created.id,
       name: created.name,
       description: created.description,
+      mainInstructorUsername: ids.instructor,
     });
     expect(
       await getClassForStudent(ids.otherStudent, created.id),
