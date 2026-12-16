@@ -6,15 +6,7 @@
 ## Commands
 
 - Refer to @package.json for project commands.
-
-```bash
-npm run lint         # Run ESLint
-npm run test         # Run the vitest suite once
-npm run db:generate  # Generate a new Drizzle migration from schema changes
-npm run db:migrate   # Apply pending Drizzle migrations
-npm run db:view      # Open Drizzle Studio
-npm run db:test      # generate -> migrate -> test, in sequence
-```
+- If a test database doesn't exist for testing, run `npm run db:new` to create a new database for testing. 
 
 ## Style Guide
 
