@@ -1,9 +1,9 @@
-type databaseConfig = {
+type DatabaseConfig = {
   url: string;
   password: string;
 };
 
-type authConfig = {
+type AuthConfig = {
   authSecret: string;
   authUrl: string;
   GitHub: {
@@ -26,12 +26,12 @@ function envOrThrow(key: string) {
   return value;
 }
 
-export const dbConfig: databaseConfig = {
+export const dbConfig: DatabaseConfig = {
   url: envOrThrow("DATABASE_URL"),
   password: envOrThrow("DATABASE_PASSWORD"),
 };
 
-export const authConfig: authConfig = {
+export const authConfig: AuthConfig = {
   authSecret: envOrThrow("BETTER_AUTH_SECRET"),
   authUrl: envOrThrow("BETTER_AUTH_URL"),
   GitHub: {

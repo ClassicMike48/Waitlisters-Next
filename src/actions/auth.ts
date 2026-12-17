@@ -3,16 +3,18 @@ import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
-import { LoginFormState as EmailLoginFormState } from "@/components/Auth/LoginForm";
 import {
   passwordRegexStrict,
   passwordRuleDescription,
 } from "@/lib/auth/constants";
 import * as z from "zod";
-import { RegisterFormState } from "@/components/Auth/RegisterForm";
+import type {
+  LoginFormState as EmailLoginFormState,
+  RegisterFormState,
+} from "./form-state";
 import { paths } from "@/lib/paths";
-
-const genericErrorMessage = "Something went wrong, please try again.";
+import { genericErrorMessage } from "./constants";
+import { firstErrors } from "./form-errors";
 
 export async function emailLogin(
   prevState: EmailLoginFormState,
@@ -32,17 +34,8 @@ export async function emailLogin(
   //Do validation with zod
   const validationResult = emailForm.safeParse({ email, password });
   if (!validationResult.success) {
-    const errors = z.flattenError(validationResult.error);
-
-    //return EmailFormState object that can be used to update the UI and explain how the info can be improved.
-    return {
-      message: errors.formErrors.at(0),
-      error: {
-        email: errors.fieldErrors.email?.at(0),
-        password: errors.fieldErrors.password?.at(0),
-      },
-      values: { email },
-    };
+    // Explain to the UI how the info can be improved
+    return { ...firstErrors(validationResult.error), values: { email } };
   }
 
   //Everything is good, attempt sign-in
@@ -113,20 +106,7 @@ export async function emailSignUp(
     password,
     confirmPassword,
   });
-  if (!result.success) {
-    const errors = z.flattenError(result.error);
-    return {
-      message: errors.formErrors.at(0),
-      // TODO Consider returning more than just the first error, and how that'll effect the frontend form
-      error: {
-        username: errors.fieldErrors.username?.at(0),
-        email: errors.fieldErrors.email?.at(0),
-        password: errors.fieldErrors.password?.at(0),
-        confirmPassword: errors.fieldErrors.confirmPassword?.at(0),
-      },
-      values,
-    };
-  }
+  if (!result.success) return { ...firstErrors(result.error), values };
 
   const safeData = result.data;
   let userId: string;

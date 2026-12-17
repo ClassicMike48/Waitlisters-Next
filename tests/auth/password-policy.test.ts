@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { passwordRegexStrict } from "@/lib/auth/constants";
+import {
+  passwordMaxLength,
+  passwordMinLength,
+  passwordRegexStrict,
+} from "@/lib/auth/constants";
 
 // Server side: Zod in emailSignUp compiles the pattern with no flags
 const server = new RegExp(passwordRegexStrict);
@@ -7,6 +11,9 @@ const server = new RegExp(passwordRegexStrict);
 const browser = new RegExp(`^(?:${passwordRegexStrict})$`, "v");
 
 const specialChars = [..."!@#$%^&*-+=?.,/\\|~`'\"()[]{}<>_:"];
+
+// "Pa1!" covers every required character class; pad with "a" to reach a given length
+const passwordOfLength = (length: number) => "Pa1!".padEnd(length, "a");
 
 it("compiles under both server and browser (v flag) semantics", () => {
   expect(() => new RegExp(passwordRegexStrict)).not.toThrow();
@@ -19,8 +26,8 @@ describe.each([
 ])("%s pattern", (_, regex) => {
   describe("accepts", () => {
     it.each([
-      ["exactly 8 chars (min boundary)", "Pa1!aaaa"],
-      ["exactly 64 chars (max boundary)", "Pa1!" + "a".repeat(60)],
+      ["exactly min length", passwordOfLength(passwordMinLength)],
+      ["exactly max length", passwordOfLength(passwordMaxLength)],
       ["_ as the only special char", "Passw0rd_"],
       [": as the only special char", "Passw0rd:"],
       ["required chars in any order", "!1aAaaaa"],
@@ -36,8 +43,8 @@ describe.each([
   describe("rejects", () => {
     it.each([
       ["empty string", ""],
-      ["too short (7 chars)", "Pa1!aaa"],
-      ["too long (65 chars)", "Pa1!" + "a".repeat(61)],
+      ["one under min length", passwordOfLength(passwordMinLength - 1)],
+      ["one over max length", passwordOfLength(passwordMaxLength + 1)],
       ["no uppercase letter", "passw0rd!"],
       ["no lowercase letter", "PASSW0RD!"],
       ["no digit", "Password!"],

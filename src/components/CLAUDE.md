@@ -1,0 +1,3 @@
+# Components
+
+@../app/CLAUDE.md

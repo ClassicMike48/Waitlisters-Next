@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
-import { emailSignUp } from "@/actions";
-import { passwordRuleDescription } from "@/lib/auth/constants";
+import { emailSignUp } from "@/actions/auth";
+import {
+  passwordMaxLength,
+  passwordMinLength,
+  passwordRuleDescription,
+} from "@/lib/auth/constants";
 
 // Factory mocks: the real auth module (and env.ts / the db client) is never loaded, so no DB is needed
 vi.mock("@/lib/auth/auth", () => ({
@@ -32,8 +36,8 @@ beforeEach(() => {
 
 describe("emailSignUp password policy", () => {
   it.each([
-    ["too short", "Pa1!aaa"],
-    ["too long", "Pa1!" + "a".repeat(61)],
+    ["too short", "Pa1!".padEnd(passwordMinLength - 1, "a")],
+    ["too long", "Pa1!".padEnd(passwordMaxLength + 1, "a")],
     ["no special char", "Passw0rdX"],
     ["has a space", "Pass w0rd!"],
   ])("rejects a password that is %s", async (_, password) => {

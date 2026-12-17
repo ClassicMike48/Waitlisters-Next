@@ -2,22 +2,12 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
-import { emailLogin, OAuthLogin } from "@/actions";
+import { emailLogin, OAuthLogin } from "@/actions/auth";
 import { Input, Label, Field, Button, Description } from "@headlessui/react";
 import { paths } from "@/lib/paths";
+import type { LoginFormState } from "@/actions/form-state";
 
-export interface LoginFormState {
-  message?: string;
-  error: {
-    email?: string;
-    password?: string;
-  };
-  // Non-secret values echoed back so the form can repopulate after a failed submit
-  values?: {
-    email?: string;
-  };
-}
-export const defaultFormState: LoginFormState = {
+const defaultFormState: LoginFormState = {
   error: {
     email: "",
     password: "",

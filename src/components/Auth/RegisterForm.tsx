@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import Link from "next/link";
-import { emailSignUp } from "@/actions";
+import { emailSignUp } from "@/actions/auth";
 import { Input, Label, Field, Button, Description } from "@headlessui/react";
 import {
   passwordRegexStrict,
@@ -9,20 +9,6 @@ import {
 } from "@/lib/auth/constants";
 import { paths } from "@/lib/paths";
 
-export interface RegisterFormState {
-  message?: string;
-  error: {
-    username?: string;
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
-  };
-  // Non-secret values echoed back so the form can repopulate after a failed submit
-  values?: {
-    username?: string;
-    email?: string;
-  };
-}
 function RegisterForm() {
   const [formState, formAction, isPending] = useActionState(emailSignUp, {
     error: {
